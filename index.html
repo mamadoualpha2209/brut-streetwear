@@ -450,6 +450,45 @@
   .form-error .btn{margin-top:10px;}
   .stock-note{font-family:ui-monospace,monospace;font-size:10px;color:var(--danger);margin-top:3px;font-weight:700;}
   .qty-btn:disabled{opacity:.3;cursor:not-allowed;}
+  /* ===== Accueil, cartes, tiroir panier ===== */
+  .grid{gap:28px 12px;background:none;border:none;}
+  .card-body{border-top:none;padding:12px 2px 0;}
+  .card .swatch .alt{position:absolute;inset:0;opacity:0;transition:opacity .25s;}
+  @media(hover:hover){.card:not(.out) .swatch:hover .alt{opacity:1;}}
+  .add-btn{border-width:1px;}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:56px;}
+  .cat-tile{position:relative;aspect-ratio:4/5;background:var(--surface);border:0;padding:0;overflow:hidden;}
+  .cat-tile img{width:100%;height:100%;object-fit:cover;}
+  .cat-tile svg{width:42%;}
+  .cat-tile b{position:absolute;left:0;bottom:0;background:var(--ink);color:var(--paper);padding:9px 14px;text-transform:uppercase;font-size:13px;letter-spacing:.05em;}
+  .rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,23%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:56px;padding-bottom:8px;}
+  .rail>*{scroll-snap-align:start;}
+  @media(max-width:700px){.rail{grid-auto-columns:68%;}}
+  .mini{position:fixed;top:0;bottom:0;right:0;width:min(92vw,400px);background:var(--paper);z-index:110;display:flex;flex-direction:column;padding:20px 20px calc(20px + env(safe-area-inset-bottom));transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s;}
+  .mini.open{transform:none;visibility:visible;transition:transform .25s;}
+  .mini h2{margin:0 0 12px;font-size:28px;}
+  .mini-list{flex:1;overflow-y:auto;}
+  .mini-line{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:13px;}
+  .mini .btn{justify-content:center;margin-top:10px;}
+  @media(prefers-reduced-motion:reduce){.mini,.mini.open,.card .swatch .alt{transition:none;}}
+  .search{position:fixed;inset:0;z-index:120;background:var(--paper);overflow-y:auto;padding:20px max(16px,calc((100% - 720px)/2)) 40px;}
+  .search[hidden],#searchBtn[hidden]{display:none;}
+  .search-top{display:flex;gap:10px;margin-bottom:16px;}
+  .search input{flex:1;min-width:0;border:2px solid var(--ink);padding:12px;font-size:16px;}
+  .search-hit{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line-soft);padding:12px 0;font-size:14px;}
+  .card-desc{font-size:12px;color:var(--grey);line-height:1.5;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .field textarea{width:100%;border:2px solid var(--ink);padding:11px 12px;font:inherit;font-size:16px;resize:vertical;}
+  .desc-dialog{width:min(92vw,480px);border:2px solid var(--ink);padding:20px;}
+  .marquee{overflow:hidden;margin-bottom:56px;}
+  .marquee-track{display:flex;width:max-content;animation:scroll 32s linear infinite;}
+  .marquee-track .cat-tile{width:clamp(180px,24vw,280px);flex-shrink:0;margin-right:12px;}
+  .marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused;}
+  @media(prefers-reduced-motion:reduce){.marquee{overflow-x:auto;}.marquee-track{animation:none;}}
+  /* Images entières, sans recadrage */
+  .marquee-track{align-items:center;}
+  .marquee-track .cat-tile{width:auto;aspect-ratio:auto;height:clamp(230px,30vw,350px);background:none;}
+  .marquee-track .cat-tile img{width:auto;height:100%;max-width:85vw;object-fit:contain;}
+  .card .swatch img,.pd-swatch img,.pd-thumb img,.ct-thumb img,.admin-thumb img,.img-preview img,.img-preview-item img{object-fit:contain;}
 </style>
 </head>
 <body>
@@ -875,7 +914,8 @@ function productToRow(p){
     id:p.id, name:p.name, cat:p.cat, price_gnf:p.priceGNF,
     discount_percent:p.discountPercent||0, delivery_delay:p.deliveryDelay||null,
     badge:p.badge||null, featured:!!p.featured, icon:p.icon, images:p.images||[], stock:p.stock,
-    sizes:p.sizes||[], colors:p.colors||[], description:p.desc||''
+    sizes:p.sizes||[], colors:p.colors||[], description:p.desc||'',
+    ...(p.preorder ? {preorder:true} : {})
   };
 }
 function rowToProduct(r){
@@ -890,12 +930,13 @@ function rowToProduct(r){
     // compat : anciennes lignes qui n'avaient qu'une seule colonne "image"
     images: (r.images && r.images.length) ? r.images : (r.image ? [r.image] : []),
     stock:r.stock, sizes:r.sizes||[],
-    colors:r.colors||[], desc:r.description||''
+    colors:r.colors||[], desc:r.description||'', preorder:!!r.preorder
   };
 }
 // Un article a des tailles suivies dès que sizes[] n'est pas vide : le stock
 // se déduit alors des quantités par taille plutôt que du booléen "stock".
 function productInStock(p){
+  if(p.preorder) return true;
   if(p.sizes && p.sizes.length) return p.sizes.some(s=>s.qty>0);
   return !!p.stock;
 }
@@ -903,11 +944,13 @@ const DEFAULT_SHOE_SIZES = ['36','37','38','39','40','41','42','43','44','45','4
 function isShoe(p){ return !!p && p.cat === 'Chaussures'; }
 // Pointures proposées : celles du stock si elles sont renseignées, sinon une grille standard pour les chaussures
 function sizeOptions(p){
+  if(p.preorder && p.sizes && p.sizes.length) return p.sizes.map(s=>({size:s.size, qty:null}));
   if(p.sizes && p.sizes.length) return p.sizes;
   if(isShoe(p)) return DEFAULT_SHOE_SIZES.map(s=>({size:s, qty:null}));
   return [];
 }
 function sizeQty(p, size){
+  if(p.preorder) return sizeOptions(p).some(s=>s.size===size) ? 99 : 0;
   if(!p.sizes || !p.sizes.length) return (isShoe(p) && DEFAULT_SHOE_SIZES.includes(size)) ? 99 : 0;
   const s = p.sizes.find(x=>x.size===size);
   return s ? s.qty : 0;
@@ -976,6 +1019,47 @@ async function loadSettings(){
     console.error('Erreur chargement réglages', e);
   }
 }
+async function loadCategoryImages(){
+  if(!sb) return;
+  const {data, error} = await sb.from('settings').select('category_images').eq('id', 1).single();
+  if(error){ console.error('Erreur chargement images de catégories', error); return; }
+  settings.categoryImages = data.category_images || {};
+}
+async function saveHomeImages(list){
+  if(!sb) return noDbWarning();
+  const {data, error} = await sb.from('settings').update({category_images: list}).eq('id', 1).select('id');
+  if(error || !data || !data.length){ console.error(error); alert("L'enregistrement a échoué. Vérifie que le script SQL a été exécuté."); return; }
+  settings.categoryImages = list;
+  render();
+}
+function categoryImagesAdmin(){
+  return `<div class="admin-form"><h3>Images d'accueil</h3><div class="sub">Jusqu'à 8 images.</div><input type="file" accept="image/*" data-home-image aria-label="Ajouter une image d'accueil"><div class="img-preview-row">${homeImages().map((img,i)=>`<div class="img-preview-item"><img src="${escapeHtml(img)}" alt=""><button type="button" data-home-remove="${i}" aria-label="Retirer">×</button></div>`).join('')}</div></div>`;
+}
+document.addEventListener('change', async e=>{
+  const input = e.target.closest('[data-home-image]');
+  if(!input || !input.files[0]) return;
+  if(homeImages().length >= 8){ alert('Maximum 8 images. Retires-en une.'); return; }
+  const image = await resizeImageFile(input.files[0], 700, 0.7).catch(()=>null);
+  if(image) await saveHomeImages([...homeImages(), image]); else alert("Image illisible. Essaie un autre fichier.");
+});
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-home-remove]');
+  if(b) saveHomeImages(homeImages().filter((_,i)=>i !== Number(b.dataset.homeRemove)));
+});
+async function loadHomeOptions(){
+  if(!sb) return;
+  const {data, error} = await sb.from('settings').select('show_new_arrivals').eq('id', 1).single();
+  if(error){ console.error('Erreur chargement options accueil', error); return; }
+  settings.showNewArrivals = data.show_new_arrivals;
+}
+document.addEventListener('click', async e=>{
+  if(!e.target.closest('[data-toggle-arrivals]')) return;
+  if(!sb) return noDbWarning();
+  const next = settings.showNewArrivals === false;
+  const {data, error} = await sb.from('settings').update({show_new_arrivals: next}).eq('id', 1).select('id');
+  if(error || !data || !data.length){ console.error(error); alert("L'enregistrement a échoué. Vérifie que le script SQL a été exécuté."); return; }
+  settings.showNewArrivals = next; render();
+});
 async function loadAdminSettings(){
   // N'est appelée qu'après connexion admin réussie. La table admin_settings
   // doit avoir une policy RLS qui refuse toute lecture au rôle anon (voir SQL fourni).
@@ -1122,25 +1206,98 @@ function productCard(p){
   const inStock = productInStock(p);
   return `
     <div class="card ${inStock ? '' : 'out'}">
-      ${p.badge ? `<div class="badge ${inStock?'':'stock-out'}">${inStock ? escapeHtml(p.badge) : 'ÉPUISÉ'}</div>` : (!inStock ? `<div class="badge stock-out">ÉPUISÉ</div>` : '')}
-      <div class="swatch" data-goto-product="${p.id}">${swatchOrIcon(p)}</div>
+      ${p.preorder ? '<div class="badge">PRÉCOMMANDE</div>' : p.badge ? `<div class="badge ${inStock?'':'stock-out'}">${inStock ? escapeHtml(p.badge) : 'ÉPUISÉ'}</div>` : (!inStock ? `<div class="badge stock-out">ÉPUISÉ</div>` : '')}
+      <div class="swatch" data-goto-product="${p.id}">${swatchOrIcon(p)}${p.images && p.images[1] ? `<img class="alt" src="${escapeHtml(p.images[1])}" alt="" loading="lazy">` : ''}</div>
       <div class="card-body">
         <div class="card-cat">${escapeHtml(p.cat)}</div>
         <button class="card-name-btn" data-goto-product="${p.id}"><div class="card-name">${escapeHtml(p.name)}</div></button>
+        ${p.desc ? `<p class="card-desc">${escapeHtml(p.desc)}</p>` : ''}
         ${colorDots(p.colors)}
         <div class="card-foot">
           <span class="card-price">${p.discountPercent>0 ? `<span class="old-price">${formatPrice(p.priceGNF)}</span> ${formatPrice(finalPriceGNF(p))} <span class="discount-tag">-${p.discountPercent}%</span>` : formatPrice(p.priceGNF)}</span>
-          <span class="stock-tag ${inStock?'in':'out'}">${inStock ? 'En stock' : 'Épuisé'}</span>
         </div>
         ${needsChoice
           ? `<button class="add-btn" data-goto-product="${p.id}" ${inStock ? '' : 'disabled'}>${inStock ? 'Choisir & ajouter' : 'Indisponible'}</button>`
-          : `<button class="add-btn" data-add="${p.id}" ${inStock ? '' : 'disabled'}>${inStock ? 'Ajouter au panier' : 'Indisponible'}</button>`}
+          : `<button class="add-btn" data-add="${p.id}" ${inStock ? '' : 'disabled'}>${inStock ? (p.preorder ? 'Précommander' : 'Ajouter au panier') : 'Indisponible'}</button>`}
       </div>
     </div>
   `;
 }
 
 // ================= PAGES =================
+function homeImages(){ return Object.values(settings.categoryImages || {}); }
+function categoryTiles(){
+  const list = homeImages();
+  if(!list.length) return '';
+  let half = [...list];
+  while(half.length < 8) half = half.concat(list); // assez d'images pour remplir un grand écran
+  const tile = (img, copy)=>`<button class="cat-tile" data-route="shop" data-filter="Tout" ${copy ? 'tabindex="-1" aria-hidden="true"' : 'aria-label="Voir la boutique"'}><img src="${escapeHtml(img)}" alt=""></button>`;
+  return `<div class="marquee"><div class="marquee-track" style="animation-duration:${half.length*4}s">${half.map((img,n)=>tile(img, n>=list.length)).join('')}${half.map(img=>tile(img, true)).join('')}</div></div>`;
+}
+
+let miniEl = null, miniBack = null;
+function closeMini(){
+  if(!miniEl) return;
+  miniEl.classList.remove('open'); miniBack.classList.remove('open');
+  document.body.classList.remove('no-scroll');
+}
+function openMini(){
+  if(!miniEl){
+    miniBack = document.createElement('div'); miniBack.className = 'drawer-backdrop';
+    miniEl = document.createElement('aside'); miniEl.className = 'mini';
+    miniEl.setAttribute('role','dialog'); miniEl.setAttribute('aria-label','Panier');
+    document.body.append(miniBack, miniEl);
+    miniBack.addEventListener('click', closeMini);
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMini(); });
+    miniEl.addEventListener('click', e=>{
+      const b = e.target.closest('[data-mini]'); if(!b) return;
+      e.stopPropagation(); closeMini();
+      if(b.dataset.mini) navigate(b.dataset.mini);
+    });
+  }
+  const lines = cart.map(c=>{
+    const p = PRODUCTS.find(x=>x.id===c.id); if(!p) return '';
+    return `<div class="mini-line"><div class="ct-thumb">${swatchOrIcon(p)}</div><div><div class="ct-name">${escapeHtml(p.name)}</div><div>${[c.size,c.color].filter(Boolean).map(escapeHtml).join(', ')}</div><div>${c.qty} × ${formatPrice(finalPriceGNF(p))}</div></div></div>`;
+  }).join('');
+  miniEl.innerHTML = `<h2>Ajouté au panier</h2><div class="mini-list">${lines}</div>
+    <div class="total-row"><span>Total</span><span class="val">${formatPrice(cartTotalEUR())}</span></div>
+    <button class="btn dark" data-mini="checkout">Passer la commande</button>
+    <button class="btn ghost" data-mini="cart">Voir le panier</button>
+    <button class="btn ghost" data-mini="">Continuer mes achats</button>`;
+  miniEl.classList.add('open'); miniBack.classList.add('open');
+  document.body.classList.add('no-scroll');
+  miniEl.querySelector('button').focus();
+}
+
+function normText(v){ return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+(function setupSearch(){
+  const cartBtn = document.querySelector('.icon-btn[data-route="cart"]');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'searchBtn'; btn.className = 'icon-btn'; btn.setAttribute('aria-label','Rechercher');
+  btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+  cartBtn.before(btn);
+  const box = document.createElement('div');
+  box.className = 'search'; box.hidden = true;
+  box.setAttribute('role','dialog'); box.setAttribute('aria-label','Recherche');
+  box.innerHTML = '<div class="search-top"><input type="search" placeholder="Nom, catégorie ou couleur" aria-label="Rechercher un article"><button type="button" class="btn ghost">Fermer</button></div><div aria-live="polite"></div>';
+  document.body.append(box);
+  const input = box.querySelector('input'), out = box.lastElementChild;
+  function show(){
+    const words = normText(input.value).split(/\s+/).filter(Boolean);
+    const list = PRODUCTS.filter(p=>{
+      const text = normText([p.name, p.cat, (p.colors||[]).join(' ')].join(' '));
+      return words.every(w=>text.includes(w));
+    });
+    out.innerHTML = list.map(p=>`<button type="button" class="search-hit" data-id="${p.id}"><span class="ct-thumb">${swatchOrIcon(p)}</span><span><b>${escapeHtml(p.name)}</b><br>${formatPrice(finalPriceGNF(p))}${productInStock(p)?'':', épuisé'}</span></button>`).join('') || '<p>Aucun article trouvé. Essaie un autre mot.</p>';
+  }
+  function close(){ box.hidden = true; document.body.classList.remove('no-scroll'); }
+  btn.addEventListener('click', ()=>{ input.value=''; show(); box.hidden=false; document.body.classList.add('no-scroll'); input.focus(); });
+  input.addEventListener('input', show);
+  box.querySelector('.btn').addEventListener('click', ()=>{ close(); btn.focus(); });
+  out.addEventListener('click', e=>{ const hit = e.target.closest('[data-id]'); if(hit){ close(); navigate('product', hit.dataset.id); } });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !box.hidden){ close(); btn.focus(); } });
+})();
+
 function renderHome(){
   const nouveautes = PRODUCTS.filter(p=>p.featured);
   return `
@@ -1156,6 +1313,8 @@ function renderHome(){
       </div>
     </section>
     <div class="page">
+      ${categoryTiles()}
+      ${PRODUCTS.length && settings.showNewArrivals !== false ? `<div class="section-head"><h2 style="font-size:32px;">Derniers arrivages</h2></div><div class="rail">${PRODUCTS.filter(productInStock).slice(-8).reverse().map(productCard).join('')}</div>` : ''}
       <div class="section-head"><h2 style="font-size:32px;">Sélection</h2><button class="mono" style="font-size:12px;text-decoration:underline;background:none;border:none;cursor:pointer;" data-route="shop">Tout voir →</button></div>
       <div class="grid">${nouveautes.map(productCard).join('') || '<div style="padding:30px;grid-column:1/-1;color:var(--grey);">Aucun article mis en avant pour le moment.</div>'}</div>
     </div>
@@ -1184,6 +1343,40 @@ function renderShop(){
 }
 
 // Description : les lignes commençant par « - » deviennent une liste à puces
+function editDescription(id){
+  if(!sb) return noDbWarning();
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  const d = document.createElement('dialog');
+  d.className = 'desc-dialog';
+  d.innerHTML = `<div class="field"><label>Description de ${escapeHtml(p.name)}</label><textarea rows="8" maxlength="1000"></textarea></div><button type="button" class="btn dark" data-ok>Enregistrer</button> <button type="button" class="btn ghost" data-no>Annuler</button>`;
+  document.body.append(d);
+  const area = d.querySelector('textarea');
+  area.value = p.desc || '';
+  d.addEventListener('close', ()=>d.remove());
+  d.querySelector('[data-no]').addEventListener('click', ()=>d.close());
+  d.querySelector('[data-ok]').addEventListener('click', async ()=>{
+    const desc = area.value.trim();
+    if(!desc){ area.focus(); return; }
+    const {error} = await sb.from('products').update({description:desc}).eq('id', id);
+    if(error){ console.error(error); alert("L'enregistrement a échoué. Réessaie dans un instant."); return; }
+    p.desc = desc; d.close(); render();
+  });
+  d.showModal();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-edit-desc]');
+  if(b) editDescription(b.dataset.editDesc);
+});
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-preorder]');
+  if(!b) return;
+  if(!sb) return noDbWarning();
+  const p = PRODUCTS.find(x=>x.id===b.dataset.preorder);
+  const {error} = await sb.from('products').update({preorder:!p.preorder}).eq('id', p.id);
+  if(error){ console.error(error); alert("L'enregistrement a échoué. Vérifie que le script SQL a été exécuté."); return; }
+  p.preorder = !p.preorder; render();
+});
 function descHtml(desc){
   const lines = String(desc || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   if(!lines.length) return '';
@@ -1273,7 +1466,7 @@ function renderProduct(id){
           <div class="cat">${escapeHtml(p.cat)}${p.badge ? `<span class="pd-badge">${escapeHtml(p.badge)}</span>` : ''}</div>
           <h1>${escapeHtml(p.name)}</h1>
           <div class="pd-price">${p.discountPercent>0 ? `<span class="old-price">${formatPrice(p.priceGNF)}</span> ${formatPrice(finalPriceGNF(p))} <span class="discount-tag">-${p.discountPercent}%</span>` : formatPrice(p.priceGNF)}</div>
-          <div class="pd-stock"><span class="stock-tag ${inStock?'in':'out'}" style="font-size:11px;padding:6px 12px;">${inStock ? '● En stock' : '● Épuisé'}</span></div>
+          <div class="pd-stock"><span class="stock-tag ${inStock?'in':'out'}" style="font-size:11px;padding:6px 12px;">${p.preorder ? '● Sur précommande' : inStock ? '● En stock' : '● Épuisé'}</span></div>
           <div class="delivery-banner">📦 Délai de livraison : <strong>${getDeliveryDelay(p)}</strong></div>
           ${sizeSelector}
           ${lowStockHtml}
@@ -1289,7 +1482,7 @@ function renderProduct(id){
                   </label>`;
               }).join('')}</div>
             </div>` : ''}
-          <button class="btn" id="pdAddBtn" data-add-with-colors="${p.id}" ${canAdd?'':'disabled'}>${!inStock ? 'Indisponible' : (hasSizes && !pdSelectedSize ? (isShoe(p) ? 'Choisis ta pointure' : 'Choisis une taille') : (atMax ? 'Maximum dans ton panier' : 'Ajouter au panier'))}</button>
+          <button class="btn" id="pdAddBtn" data-add-with-colors="${p.id}" ${canAdd?'':'disabled'}>${!inStock ? 'Indisponible' : (hasSizes && !pdSelectedSize ? (isShoe(p) ? 'Choisis ta pointure' : 'Choisis une taille') : (atMax ? 'Maximum dans ton panier' : p.preorder ? 'Précommander' : 'Ajouter au panier'))}</button>
           ${descHtml(p.desc)}
           ${productAccordions(p)}
         </div>
@@ -1302,6 +1495,12 @@ function renderProduct(id){
 function cartDeliverySummary(){
   const delays = [...new Set(cart.map(c=>{ const p=PRODUCTS.find(x=>x.id===c.id); return p ? getDeliveryDelay(p) : settings.deliveryDelay; }))];
   return delays.length===1 ? delays[0] : null;
+}
+
+function cartSuggestions(){
+  const ids = new Set(cart.map(c=>c.id));
+  const list = PRODUCTS.filter(p=>!ids.has(p.id) && productInStock(p)).slice(0,4);
+  return list.length ? `<div class="section-head" style="margin-top:56px;"><h2>Complète ton look</h2></div><div class="grid">${list.map(productCard).join('')}</div>` : '';
 }
 
 function renderCart(){
@@ -1344,6 +1543,7 @@ function renderCart(){
         <div class="total-row"><span>Total</span><span class="val">${formatPrice(cartTotalEUR())}</span></div>
         <button class="btn dark" style="width:100%;justify-content:center;" data-route="checkout">Passer la commande</button>
       </div>
+      ${cartSuggestions()}
     </div>
   `;
 }
@@ -1438,9 +1638,9 @@ function renderAdmin(){
     <tr>
       <td><div class="admin-prod"><div class="admin-thumb">${swatchOrIcon(p)}</div><div><div style="font-weight:700;font-size:12px;text-transform:uppercase;">${escapeHtml(p.name)}</div><div class="mono" style="font-size:10px;color:var(--grey);">${escapeHtml(p.cat)}</div></div></div></td>
       <td class="mono">${p.discountPercent>0 ? `<span class="old-price">${formatPrice(p.priceGNF)}</span> ${formatPrice(finalPriceGNF(p))}` : formatPrice(p.priceGNF)}</td>
-      <td><button class="toggle-btn ${p.discountPercent>0?'in':'out'}" data-discount="${p.id}">${p.discountPercent>0 ? '-'+p.discountPercent+'%' : 'Aucune remise'}</button></td>
+      <td><button type="button" class="del-btn" data-edit-desc="${p.id}">${p.desc ? 'Modifier la description' : 'Ajouter une description'}</button><br><button class="toggle-btn ${p.discountPercent>0?'in':'out'}" data-discount="${p.id}">${p.discountPercent>0 ? '-'+p.discountPercent+'%' : 'Aucune remise'}</button></td>
       <td><button class="toggle-btn ${p.deliveryDelay?'in':'out'}" data-delay="${p.id}" style="max-width:130px;white-space:normal;text-align:left;">${p.deliveryDelay ? escapeHtml(p.deliveryDelay) : 'Délai par défaut'}</button></td>
-      <td style="max-width:160px;">${stockCell}</td>
+      <td style="max-width:160px;">${stockCell}<br><button type="button" class="toggle-btn ${p.preorder?'in':''}" data-preorder="${p.id}">${p.preorder ? 'Précommande : oui' : 'Précommande : non'}</button></td>
       <td><button class="toggle-btn ${p.featured?'in':'out'}" data-featured="${p.id}" title="Afficher/retirer de la sélection en page d'accueil">${p.featured ? '★ À la une' : 'Non affiché'}</button></td>
       <td><button class="del-btn" data-del="${p.id}">supprimer</button></td>
     </tr>
@@ -1451,6 +1651,8 @@ function renderAdmin(){
         <div><div class="breadcrumb"><button data-route="home">Accueil</button> / Admin</div><h1>Administration</h1></div>
         <button class="btn ghost" id="adminLogoutBtn" style="margin-top:8px;">Se déconnecter</button>
       </div>
+      <div class="admin-form"><h3>Derniers arrivages</h3><div class="sub">Sur la page d'accueil</div><button type="button" class="toggle-btn ${settings.showNewArrivals !== false ? 'in' : 'out'}" data-toggle-arrivals>${settings.showNewArrivals !== false ? 'Affichés (cliquer pour masquer)' : 'Masqués (cliquer pour afficher)'}</button></div>
+      ${categoryImagesAdmin()}
       <div class="admin-note">Le catalogue est partagé : les ajouts et changements de stock sont visibles par tous les visiteurs. Les prix sont saisis en francs guinéens (GNF) puis convertis automatiquement selon la devise choisie par le visiteur (EUR, XOF, USD). Pour un article avec des tailles, clique sur le bouton "taille:qté" du tableau pour modifier les quantités. Le bouton "★ À la une / Non affiché" contrôle si l'article apparaît dans la sélection de la page d'accueil.</div>
 
       <div class="admin-form">
@@ -1498,6 +1700,8 @@ function renderAdmin(){
           <div class="field"><label>Prix (en francs guinéens — GNF)</label><input type="number" id="apPrice" placeholder="600000" min="0" step="1000"></div>
           <div class="field"><label>Remise (%) — laisser à 0 si aucune</label><input type="number" id="apDiscount" placeholder="0" min="0" max="90" value="0"></div>
           <div class="field"><label>Délai de livraison pour cet article</label><input type="text" id="apDeliveryDelay" placeholder="Laisser vide = délai par défaut (${escapeHtml(settings.deliveryDelay || '2 à 14 jours')})" maxlength="120"></div>
+          <div class="field"><label>Description</label><textarea id="apDesc" rows="4" maxlength="1000" placeholder="Matière, coupe, conseils de taille"></textarea></div>
+          <div class="checkbox-row"><input type="checkbox" id="apPreorder"><label for="apPreorder">Article sur précommande</label></div>
           <div class="field"><label>Couleurs disponibles</label><input type="text" id="apColors" placeholder="Noir, Blanc, Kaki" maxlength="200"></div>
           <div class="field">
             <label>Tailles & quantités en stock (laisser vide si non applicable)</label>
@@ -1654,7 +1858,7 @@ async function addToCartWithColors(id){
   } else {
     await addToCart(id, null, size);
   }
-  celebrateAdd(btn, 'Ajouté !', ()=> navigate('cart'));
+  celebrateAdd(btn, 'Ajouté !', ()=>{ render(); openMini(); });
 }
 async function changeQty(id, color, size, delta){
   const item = cart.find(c=>c.id===id && (c.color||null)===(color||null) && (c.size||null)===(size||null));
@@ -1706,14 +1910,14 @@ async function submitOrder(){
   }
   const order = {
     id: 'BRUT-' + Date.now().toString().slice(-8),
-    items: cart.map(c=>{ const p = PRODUCTS.find(x=>x.id===c.id); return {name:p.name, color:c.color, size:c.size, price:finalPriceGNF(p), qty:c.qty, deliveryDelay:getDeliveryDelay(p)}; }),
+    items: cart.map(c=>{ const p = PRODUCTS.find(x=>x.id===c.id); return {name:p.preorder ? p.name + ' (précommande)' : p.name, color:c.color, size:c.size, price:finalPriceGNF(p), qty:c.qty, deliveryDelay:getDeliveryDelay(p)}; }),
     total: cartTotalEUR(),
     customer:{name,email,address,city,phone},
     payment:{method:'livraison'},
     deliverySummary: cartDeliverySummary(),
     date: new Date().toISOString()
   };
-  const lines = cart.map(c=>({id:c.id, size:c.size, color:c.color, qty:c.qty}));
+  const lines = cart.filter(c=>!PRODUCTS.find(x=>x.id===c.id).preorder).map(c=>({id:c.id, size:c.size, color:c.color, qty:c.qty}));
   let res = await placeOrderAtomic(order, lines);
   if(res.fallback){ // fonction SQL "place_order" pas encore installée : ancienne méthode
     res = {ok: await saveOrder(order), legacy:true};
@@ -1750,7 +1954,7 @@ async function decrementStockForOrder(items){
   const touched = new Set();
   for(const c of items){
     const p = PRODUCTS.find(x=>x.id===c.id);
-    if(!p || !p.sizes || !p.sizes.length || !c.size) continue;
+    if(!p || p.preorder || !p.sizes || !p.sizes.length || !c.size) continue;
     const s = p.sizes.find(x=>x.size===c.size);
     if(s) s.qty = Math.max(0, s.qty - c.qty);
     touched.add(p.id);
@@ -1832,11 +2036,13 @@ async function addProduct(){
   const sizes = apSizesDraft
     .filter(r=>r.size && r.size.trim())
     .map(r=>({size:r.size.trim().slice(0,10), qty:Math.max(0, parseInt(r.qty,10)||0)}));
+  const desc = document.getElementById('apDesc').value.trim();
+  if(!desc){ alert("Ajoute une description à l'article."); return; }
   if(!name || isNaN(price) || price<0){
     alert('Merci de renseigner un nom et un prix valides.');
     return;
   }
-  const newProduct = {id:'p'+Date.now(), name, cat, priceGNF:price, discountPercent, deliveryDelay: deliveryDelayRaw || null, badge:'NOUVEAU', featured, icon:CAT_ICON[cat] || 'box', images: pendingImages.slice(), stock, sizes, colors, desc:''};
+  const newProduct = {id:'p'+Date.now(), name, cat, priceGNF:price, discountPercent, deliveryDelay: deliveryDelayRaw || null, badge:'NOUVEAU', featured, icon:CAT_ICON[cat] || 'box', images: pendingImages.slice(), stock, sizes, colors, desc, preorder: document.getElementById('apPreorder').checked};
   const {error} = await sb.from('products').insert(productToRow(newProduct));
   if(error){ console.error(error); alert("L'ajout a échoué. Réessaie dans un instant."); return; }
   PRODUCTS.push(newProduct);
@@ -1938,6 +2144,8 @@ function render(){
   else html = renderHome();
 
   app.innerHTML = html;
+  const searchBtn = document.getElementById('searchBtn');
+  if(searchBtn) searchBtn.hidden = !['home','shop'].includes(route.name);
   updateCartCount();
   applyTranslations();
 
@@ -1951,7 +2159,7 @@ function render(){
   app.querySelectorAll('[data-goto-product]').forEach(el=>{
     el.addEventListener('click', ()=> navigate('product', el.getAttribute('data-goto-product')));
   });
-  app.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click', async ()=>{ if(await addToCart(b.getAttribute('data-add'), null, null)) celebrateAdd(b, 'Ajouté', ()=>navigate('cart')); }));
+  app.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click', async ()=>{ if(await addToCart(b.getAttribute('data-add'), null, null)) celebrateAdd(b, 'Ajouté', ()=>{ render(); openMini(); }); }));
   app.querySelectorAll('[data-add-with-colors]').forEach(b=>b.addEventListener('click', ()=>addToCartWithColors(b.getAttribute('data-add-with-colors'))));
   app.querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click', ()=>changeQty(b.getAttribute('data-inc'), b.getAttribute('data-color')||null, b.getAttribute('data-size')||null, 1)));
   app.querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click', ()=>changeQty(b.getAttribute('data-dec'), b.getAttribute('data-color')||null, b.getAttribute('data-size')||null, -1)));
@@ -2123,6 +2331,7 @@ document.getElementById('langPick').addEventListener('change', (e)=>{
 let cartNotice = '';
 // Quantité maximale commandable pour une variante (null = quantité non suivie)
 function stockLimit(p, size){
+  if(p.preorder) return null;
   if(p.sizes && p.sizes.length) return size ? sizeQty(p, size) : 0;
   return null;
 }
@@ -2478,6 +2687,8 @@ function initCookieBanner(){
   sanitizeCart();
   clampCartToStock();
   await loadSettings();
+  await loadCategoryImages();
+  await loadHomeOptions();
   if(sb){
     try{
       const {data:{session}} = await sb.auth.getSession();
