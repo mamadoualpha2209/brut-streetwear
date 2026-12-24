@@ -1514,6 +1514,18 @@ document.addEventListener('click', async e=>{
     showPending();
   }
 });
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-edit-colors]');
+  if(!b) return;
+  if(!sb) return noDbWarning();
+  const p = PRODUCTS.find(x=>x.id===b.dataset.editColors);
+  const input = prompt('Couleurs, séparées par des virgules (ex. : Noir, Blanc, Kaki) :', (p.colors||[]).join(', '));
+  if(input === null) return;
+  const colors = input.split(',').map(c=>c.trim().slice(0,30)).filter(Boolean).slice(0,10);
+  const {error} = await sb.from('products').update({colors}).eq('id', p.id);
+  if(error){ console.error(error); alert("L'enregistrement a échoué. Réessaie dans un instant."); return; }
+  p.colors = colors; render();
+});
 function descHtml(desc){
   const lines = String(desc || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   if(!lines.length) return '';
@@ -1776,7 +1788,7 @@ function renderAdmin(){
     <tr>
       <td><div class="admin-prod"><div class="admin-thumb">${swatchOrIcon(p)}</div><div><div style="font-weight:700;font-size:12px;text-transform:uppercase;">${escapeHtml(p.name)}</div><div class="mono" style="font-size:10px;color:var(--grey);">${escapeHtml(p.cat)}</div></div></div></td>
       <td class="mono">${p.discountPercent>0 ? `<span class="old-price">${formatPrice(p.priceGNF)}</span> ${formatPrice(finalPriceGNF(p))}` : formatPrice(p.priceGNF)}</td>
-      <td><button type="button" class="del-btn" data-edit-desc="${p.id}">${p.desc ? 'Modifier la description' : 'Ajouter une description'}</button><br><button class="toggle-btn ${p.discountPercent>0?'in':'out'}" data-discount="${p.id}">${p.discountPercent>0 ? '-'+p.discountPercent+'%' : 'Aucune remise'}</button></td>
+      <td><button type="button" class="del-btn" data-edit-colors="${p.id}">Couleurs (${(p.colors||[]).length})</button><br><button type="button" class="del-btn" data-edit-desc="${p.id}">${p.desc ? 'Modifier la description' : 'Ajouter une description'}</button><br><button class="toggle-btn ${p.discountPercent>0?'in':'out'}" data-discount="${p.id}">${p.discountPercent>0 ? '-'+p.discountPercent+'%' : 'Aucune remise'}</button></td>
       <td><button class="toggle-btn ${p.deliveryDelay?'in':'out'}" data-delay="${p.id}" style="max-width:130px;white-space:normal;text-align:left;">${p.deliveryDelay ? escapeHtml(p.deliveryDelay) : 'Délai par défaut'}</button></td>
       <td style="max-width:160px;">${stockCell}<br><button type="button" class="toggle-btn ${p.preorder?'in':''}" data-preorder="${p.id}">${p.preorder ? 'Précommande : oui' : 'Précommande : non'}</button></td>
       <td><button class="toggle-btn ${p.featured?'in':'out'}" data-featured="${p.id}" title="Afficher/retirer de la sélection en page d'accueil">${p.featured ? '★ À la une' : 'Non affiché'}</button></td>
