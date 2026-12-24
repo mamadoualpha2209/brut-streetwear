@@ -494,6 +494,24 @@
   .shop-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   .shop-tools select{border:2px solid var(--ink);padding:8px;font:inherit;font-size:16px;background:var(--paper);}
   .reviews{min-height:0;max-width:640px;margin-left:max(0px,calc((100% - 1280px)/2));}
+  /* ===== Finitions ===== */
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--accent);}
+  header.site{border-bottom-width:1px;}
+  .page{padding-top:56px;}
+  .page-head{margin-bottom:36px;}
+  .section-head{border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:24px;align-items:flex-end;}
+  .section-head h2{margin:0;}
+  .hero{padding-top:clamp(64px,11vw,140px);padding-bottom:clamp(56px,9vw,110px);}
+  .card .swatch{border-radius:2px;}
+  .card:not(.out) .swatch:hover{background:var(--surface);}
+  .card-cat{display:none;}
+  .card-name{font-size:15px;margin-top:0;}
+  .add-btn{border-color:var(--line-soft);min-height:42px;}
+  .add-btn:hover{border-color:var(--accent);}
+  .chip{border-width:1px;min-height:40px;}
+  .cart-summary,.order-recap,.admin-form{background:var(--surface);border:0;border-top:3px solid var(--ink);}
+  .field input,.field select,.field textarea{border-width:1px;border-radius:2px;}
+  @media(max-width:700px){.grid{gap:24px 10px;}.page{padding-top:28px;}}
 </style>
 </head>
 <body>
@@ -1341,7 +1359,7 @@ function renderShop(){
       </div>
       <div class="cat-strip">
         <span class="label">FILTRER —</span>
-        ${cats.map(c=>`<button class="chip ${c===shopFilter?'active':''}" data-filter="${c}">${c}</button>`).join('')}
+        ${cats.map(c=>`<button class="chip ${c===shopFilter?'active':''}" data-filter="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
       </div>
       <div class="section-head"><span class="shop-tools"><select data-sort aria-label="Trier">${[['new','Nouveautés'],['asc','Prix croissant'],['desc','Prix décroissant']].map(([v,l])=>`<option value="${v}" ${v===shopSort?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="chip ${favOnly?'active':''}" data-fav-only aria-pressed="${favOnly}">♥ Favoris</button></span><span class="count">${total} article${total>1?'s':''}${totalPages>1?` · page ${page}/${totalPages}`:''}</span></div>
       <div class="grid">${items.map(productCard).join('') || '<div style="padding:30px;grid-column:1/-1;color:var(--grey);">' + (favOnly ? 'Aucun favori ici. Touche le cœur d’un article pour le garder.' : 'Aucun article dans cette catégorie.') + '</div>'}</div>
@@ -2040,7 +2058,7 @@ async function submitOrder(){
     date: new Date().toISOString()
   };
   if(deliveryFee(city)) order.items.push({name:'Livraison : ' + city, price:deliveryFee(city), qty:1});
-  const lines = cart.filter(c=>!PRODUCTS.find(x=>x.id===c.id).preorder).map(c=>({id:c.id, size:c.size, color:c.color, qty:c.qty}));
+  const lines = cart.map(c=>({id:c.id, size:c.size, color:c.color, qty:c.qty}));
   let res = await placeOrderAtomic(order, lines);
   if(res.fallback){ // fonction SQL "place_order" pas encore installée : ancienne méthode
     res = {ok: await saveOrder(order), legacy:true};
