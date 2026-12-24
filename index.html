@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
 <title>BRUT. — Streetwear</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0a'/%3E%3Ctext x='32' y='44' font-family='Arial Narrow,Impact,sans-serif' font-weight='700' font-size='36' fill='%23e8ff3c' text-anchor='middle'%3EB.%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -280,9 +281,185 @@
     .grid{grid-template-columns:repeat(2,1fr);}
     .product-detail,.checkout-grid,.admin-grid{grid-template-columns:1fr;}
   }
+
+  /* ===== MOBILE, TACTILE, MENU ===== */
+  html{-webkit-text-size-adjust:100%;}
+  button,a,.chip,.size-opt,.color-check,.pay-option,.page-num{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .burger{display:none;background:none;border:none;padding:0;width:44px;height:44px;align-items:center;justify-content:center;margin-left:-10px;color:inherit;}
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(10,10,10,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:90;}
+  .drawer-backdrop.open{opacity:1;visibility:visible;transition:opacity .25s;}
+  .drawer{position:fixed;top:0;bottom:0;left:0;width:min(84vw,340px);background:var(--paper);border-right:2px solid var(--ink);z-index:100;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;}
+  .drawer.open{transform:none;visibility:visible;transition:transform .25s ease;}
+  .drawer button{background:none;border:none;text-align:left;font:inherit;color:inherit;}
+  .drawer .drawer-close{align-self:flex-end;width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;font-size:18px;text-align:center;}
+  .drawer .drawer-link{display:block;width:100%;padding:14px 0;font-family:'Arial Narrow',Impact,sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:.01em;border-bottom:1px solid var(--line-soft);}
+  .drawer .drawer-sub{display:block;width:100%;padding:12px 0;font-size:15px;font-weight:600;border-bottom:1px solid var(--line-soft);}
+  .drawer-sep{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin:22px 0 4px;}
+  body.no-scroll{overflow:hidden;}
+
+  @media(max-width:900px){
+    .burger{display:flex;}
+    .nav{padding:8px 16px;}
+    .page{padding:28px 16px 90px;}
+    #pdAddBtn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));width:100%;justify-content:center;z-index:30;box-shadow:0 0 0 8px var(--paper);}
+  }
+  @media(max-width:700px){
+    .hero{padding:56px 16px 48px;}
+    .card-body{padding:10px 10px 12px;}
+    .card-foot{flex-wrap:wrap;}
+    .card-price{font-size:13px;}
+    .badge{font-size:9px;left:-34px;}
+    .cart-table thead{display:none;}
+    .cart-table,.cart-table tbody{display:block;}
+    .cart-table tr{display:grid;grid-template-columns:1fr auto;gap:10px 12px;padding:16px 0;border-bottom:1px solid var(--line-soft);}
+    .cart-table td{display:block;padding:0;border:none;}
+    .cart-table td:nth-child(1){grid-column:1/-1;}
+    .cart-table td:nth-child(2){display:none;}
+    .cart-table td:nth-child(4){text-align:right;font-weight:700;align-self:center;}
+    .cart-table td:nth-child(5){grid-column:1/-1;}
+    .cart-summary{max-width:none;margin-left:0;}
+    .field-row{flex-direction:column;gap:0;}
+    .field input,.field select{font-size:16px;min-height:48px;}
+    .foot-pill-select{font-size:16px;}
+    .admin-table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;}
+    .foot-bottom{flex-direction:column;align-items:flex-start;}
+    .confirm-box{padding:40px 8px;}
+    .lightbox{padding:12px;}
+    .lightbox-prev{left:8px;}
+    .lightbox-next{right:8px;}
+  }
+  @media(pointer:coarse){
+    .btn{min-height:48px;justify-content:center;}
+    .qty-btn{width:44px;height:44px;font-size:18px;}
+    .qty-row{gap:6px;}
+    .remove-link{padding:12px 0;font-size:11px;}
+    .icon-btn{width:44px;height:44px;justify-content:center;}
+    .size-opt{min-height:44px;min-width:48px;padding:12px;}
+    .chip{padding:12px 16px;}
+    .add-btn{min-height:44px;font-size:12px;}
+    .page-num{width:40px;height:40px;}
+    .page-nav{min-height:44px;}
+    .foot-col button{padding:6px 0;margin-bottom:6px;}
+    .foot-pill,.foot-pill-select{min-height:44px;}
+    .social-icon{width:44px;height:44px;}
+    .accordion-q{min-height:48px;}
+    .color-check,.pay-option{min-height:48px;}
+    .lightbox-close,.lightbox-nav{width:46px;height:46px;}
+    .toggle-btn{min-height:40px;}
+  }
+  @media(hover:none){
+    .btn:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+    .btn.dark:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+    .btn.ghost:hover{background:transparent;color:var(--ink);border-color:var(--ink);}
+    .btn:disabled,.btn:disabled:hover{background:var(--surface);border-color:var(--line-soft);color:var(--grey);}
+    .chip:hover{background:var(--paper);color:var(--ink);}
+    .chip.active:hover{background:var(--ink);color:var(--paper);}
+    .add-btn:hover{background:var(--paper);border-color:var(--ink);}
+    .card:not(.out) .swatch:hover{background:var(--surface);}
+    .card:not(.out) .swatch:hover svg{transform:none;}
+    .page-nav:hover{background:none;color:inherit;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .ticker{animation:none;}
+    .drawer,.drawer-backdrop{transition:none;}
+  }
+
+  /* ===== BANDEAU COOKIES ===== */
+  .ck-banner{position:fixed;left:0;right:0;bottom:0;z-index:150;background:var(--paper);border-top:2px solid var(--ink);padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;}
+  .ck-inner{max-width:760px;margin:0 auto;}
+  .ck-title{font-family:'Arial Narrow',Impact,sans-serif;font-weight:700;text-transform:uppercase;font-size:22px;margin-bottom:6px;}
+  .ck-text{font-size:13px;line-height:1.55;color:var(--grey);margin:0 0 14px;}
+  .ck-text button{background:none;border:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;}
+  .ck-panel{border:2px solid var(--ink);margin-bottom:14px;}
+  .ck-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line-soft);font-size:13px;}
+  .ck-row:last-child{border-bottom:none;}
+  .ck-row strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+  .ck-row .d{color:var(--grey);font-size:12px;line-height:1.45;}
+  .ck-always{font-family:ui-monospace,monospace;font-size:10px;text-transform:uppercase;white-space:nowrap;}
+  .ck-row input{width:24px;height:24px;flex-shrink:0;accent-color:var(--ink);}
+  .ck-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .ck-actions .btn{flex:1 1 160px;justify-content:center;min-height:48px;padding:12px 16px;}
+  @media(max-width:700px){
+    .ck-actions{flex-direction:column;}
+    .ck-actions .btn{flex:none;width:100%;}
+    .ck-title{font-size:20px;}
+  }
+
+  /* ===== CHOIX POINTURE / COULEUR + RETOURS VISUELS ===== */
+  .btn,.add-btn,.chip,.size-opt,.qty-btn{transition:transform .12s ease,background .15s ease,color .15s ease,border-color .15s ease;}
+  .btn:active:not(:disabled),.add-btn:active:not(:disabled),.chip:active,.size-opt:active:not(.disabled),.qty-btn:active{transform:scale(.95);}
+  .size-opt.selected{animation:popIn .28s cubic-bezier(.34,1.56,.64,1);}
+  .size-opt.selected::after{content:'✓';position:absolute;top:2px;right:5px;font-size:10px;font-weight:700;color:var(--accent);}
+  .color-check{transition:transform .12s ease,background .15s ease,color .15s ease;}
+  .color-check:active{transform:scale(.96);}
+  .color-check:has(input:checked){background:var(--ink);color:var(--paper);}
+  .color-check:has(input:checked) .swatch-dot{border-color:var(--paper);}
+  .color-check input{accent-color:var(--accent);}
+  .shake{animation:shake .4s ease;}
+  .btn.is-success,.add-btn.is-success{pointer-events:none;animation:successPop .45s cubic-bezier(.34,1.56,.64,1);}
+  .btn.is-success{background:var(--ink);color:var(--accent);border-color:var(--ink);}
+  .add-btn.is-success{background:var(--accent);border-color:var(--ink);}
+  .ok-check{width:18px;height:18px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:square;stroke-dasharray:24;stroke-dashoffset:24;animation:drawCheck .35s .1s ease forwards;vertical-align:middle;}
+  .cart-count.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1);}
+  .fly-dot{position:fixed;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid var(--ink);z-index:250;pointer-events:none;}
+  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:12px 18px;font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;z-index:260;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.34,1.56,.64,1);max-width:90vw;text-align:center;border-left:6px solid var(--accent);}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.error{border-left-color:var(--danger);}
+  @keyframes popIn{0%{transform:scale(.85)}100%{transform:scale(1)}}
+  @keyframes successPop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes drawCheck{to{stroke-dashoffset:0}}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.8)}100%{transform:scale(1)}}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+
+  /* ===== ECRAN DE CHARGEMENT ===== */
+  .page-loader{position:fixed;inset:0;z-index:300;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s;}
+  .page-loader.on{opacity:1;visibility:visible;transition:opacity .12s ease;}
+  .pl-logo{font-family:'Arial Narrow',Impact,sans-serif;font-weight:700;font-size:56px;text-transform:uppercase;line-height:1;}
+  .pl-logo .dot{display:inline-block;color:var(--accent);animation:plBounce .6s ease-in-out infinite alternate;}
+  .pl-bar{width:160px;height:4px;background:#2a2a2a;overflow:hidden;}
+  .pl-bar::after{content:'';display:block;height:100%;width:40%;background:var(--accent);animation:plSlide .8s ease-in-out infinite;}
+  .pl-text{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a86;}
+  @keyframes plSlide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+  @keyframes plBounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+  @media(prefers-reduced-motion:reduce){
+    .size-opt.selected,.btn.is-success,.add-btn.is-success,.cart-count.bump,.shake,.pl-logo .dot,.pl-bar::after{animation:none;}
+    .ok-check{animation:none;stroke-dashoffset:0;}
+    .toast{transition:opacity .2s ease;}
+  }
+
+  /* ===== FICHE PRODUIT DETAILLEE + STOCK ===== */
+  .pd-main-wrap{position:relative;}
+  .pd-counter{position:absolute;right:12px;bottom:12px;background:var(--ink);color:var(--paper);font-family:ui-monospace,monospace;font-size:11px;padding:4px 8px;z-index:2;pointer-events:none;}
+  .pd-badge{display:inline-block;margin-left:8px;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--accent);padding:3px 8px;vertical-align:middle;}
+  .low-stock{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.04em;color:var(--danger);margin:-4px 0 14px;font-weight:700;}
+  .pd-bullets{margin:0 0 22px;padding-left:18px;font-size:14px;line-height:1.75;max-width:460px;}
+  .pd-acc{border-top:2px solid var(--ink);max-width:460px;}
+  .pd-acc:last-of-type{border-bottom:2px solid var(--ink);margin-bottom:8px;}
+  .pd-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 0;min-height:48px;font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+  .pd-acc summary::-webkit-details-marker{display:none;}
+  .pd-acc summary::after{content:'+';font-size:22px;line-height:1;transition:transform .2s ease;}
+  .pd-acc[open] summary::after{transform:rotate(45deg);}
+  .pd-acc .acc-body{padding:0 0 18px;font-size:14px;line-height:1.65;color:var(--grey);}
+  .pd-acc .acc-body strong{color:var(--ink);}
+  .pd-acc .acc-body button{background:none;border:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;}
+  .related{margin-top:72px;}
+  .related h2{font-size:28px;margin-bottom:20px;}
+  .form-error,.notice-error{border:2px solid var(--danger);border-left-width:8px;background:#fff5f3;color:var(--ink);padding:14px 16px;font-size:14px;line-height:1.55;margin:14px 0;}
+  .form-error[hidden]{display:none;}
+  .form-error strong,.notice-error strong{display:block;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--danger);margin-bottom:4px;}
+  .form-error .btn{margin-top:10px;}
+  .stock-note{font-family:ui-monospace,monospace;font-size:10px;color:var(--danger);margin-top:3px;font-weight:700;}
+  .qty-btn:disabled{opacity:.3;cursor:not-allowed;}
 </style>
 </head>
 <body>
+
+<div class="page-loader on" id="pageLoader" role="status" aria-live="polite">
+  <div class="pl-logo">BRUT<span class="dot">.</span></div>
+  <div class="pl-bar"></div>
+  <div class="pl-text" id="plText">Chargement…</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="ticker-wrap">
   <div class="ticker">
@@ -293,6 +470,9 @@
 
 <header class="site">
   <div class="nav">
+    <button class="burger" id="burgerBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
     <button class="logo" data-route="home">BRUT<span class="dot">.</span></button>
     <nav class="links" id="navLinks">
       <button data-route="home" id="navHome">Accueil</button>
@@ -306,6 +486,21 @@
     </div>
   </div>
 </header>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="mobileMenu" aria-label="Menu">
+  <button class="drawer-close" id="drawerClose" type="button" aria-label="Fermer le menu">✕</button>
+  <button class="drawer-link" data-route="home" id="drawHome">Accueil</button>
+  <button class="drawer-link" data-route="shop" id="drawShop">Boutique</button>
+  <div class="drawer-sep" id="drawExplore">Explorer</div>
+  <button class="drawer-sub" data-route="shop" data-filter="Hoodies">Hoodies</button>
+  <button class="drawer-sub" data-route="shop" data-filter="Chaussures">Chaussures</button>
+  <button class="drawer-sub" data-route="shop" data-filter="Accessoires">Accessoires</button>
+  <div class="drawer-sep" id="drawSupport">Support</div>
+  <button class="drawer-sub" data-route="faq" id="drawFaq">FAQ</button>
+  <button class="drawer-sub" data-route="contact" id="drawContact">Contact</button>
+  <button class="drawer-sub" data-route="shipping" id="drawShipping">Livraison &amp; retours</button>
+</aside>
 
 <div id="app"></div>
 
@@ -323,6 +518,7 @@
         <h4 id="footPolicyTitle">Politique</h4>
         <button data-route="accessibility" id="lblAccessibility">Accessibilité</button>
         <button data-route="cookies" id="lblCookies">Politique de cookies</button>
+        <button type="button" id="lblCookieSettings">Gérer mes cookies</button>
         <button data-route="privacy" id="lblPrivacy">Confidentialité</button>
         <button data-route="shipping" id="lblShipping">Livraison & retours</button>
         <button data-route="terms" id="lblTerms">Conditions générales</button>
@@ -418,12 +614,12 @@ const STRINGS = {
        proAccess:'Accès pro', copyright:'© 2026 BRUT. — TOUS DROITS RÉSERVÉS',
        lblAccessibility:'Accessibilité', lblCookies:'Politique de cookies', lblPrivacy:'Confidentialité',
        lblShipping:'Livraison & retours', lblTerms:'Conditions générales',
-       lblFaq:'FAQ', lblContact:'Contact', lblReturns:'Retours' },
+       lblFaq:'FAQ', lblContact:'Contact', lblReturns:'Retours', lblCookieSettings:'Gérer mes cookies', loading:'Chargement…' },
   en:{ home:'Home', shop:'Shop', explore:'Explore', policy:'Policy', support:'Support',
        proAccess:'Staff access', copyright:'© 2026 BRUT. — ALL RIGHTS RESERVED',
        lblAccessibility:'Accessibility Statement', lblCookies:'Cookies Policy', lblPrivacy:'Privacy Policy',
        lblShipping:'Shipping & Returns Policy', lblTerms:'Terms & Conditions',
-       lblFaq:'FAQs', lblContact:'Contact Us', lblReturns:'Returns' }
+       lblFaq:'FAQs', lblContact:'Contact Us', lblReturns:'Returns', lblCookieSettings:'Manage cookies', loading:'Loading…' }
 };
 function t(key){ return (STRINGS[currentLang] && STRINGS[currentLang][key]) || STRINGS.fr[key] || key; }
 
@@ -456,8 +652,10 @@ const STATIC_PAGES = {
       "Si tu rencontres une difficulté d'accès à une partie du site, contacte-nous, on corrige rapidement."
     ]},
     cookies:{title:'Politique de cookies', body:[
-      "Ce site utilise des cookies techniques nécessaires à son fonctionnement (panier, préférences de devise et de langue).",
-      "Aucun cookie publicitaire tiers n'est utilisé sur cette démonstration."
+      "Cookies nécessaires (toujours actifs) : ton panier est conservé dans le stockage local de ton navigateur, et ton choix de cookies est mémorisé dans le cookie « brut_consent » pendant 6 mois.",
+      "Cookies de préférences (avec ton accord) : « brut_lang » et « brut_cur » mémorisent ta langue et ta devise pendant 12 mois.",
+      "Devise automatique (avec ton accord) : ton pays est estimé à partir de ton adresse IP via le service tiers ipwho.is afin de proposer la bonne devise. Sans ton accord, aucune requête n'est envoyée et le site reste en francs guinéens.",
+      "Aucun cookie publicitaire ni de suivi n'est utilisé. Tu peux changer d'avis à tout moment avec « Gérer mes cookies » en bas de page."
     ]},
     privacy:{title:'Confidentialité', body:[
       "Les informations saisies lors d'une commande (nom, adresse, contact) servent uniquement à traiter cette commande.",
@@ -500,8 +698,10 @@ const STATIC_PAGES = {
       "If you run into an accessibility issue anywhere on the site, let us know and we'll fix it quickly."
     ]},
     cookies:{title:'Cookies Policy', body:[
-      "This site uses technical cookies required for it to function (cart, currency and language preferences).",
-      "No third-party advertising cookies are used on this demo."
+      "Necessary cookies (always on): your cart is kept in your browser's local storage, and your cookie choice is remembered in the \"brut_consent\" cookie for 6 months.",
+      "Preference cookies (with your consent): \"brut_lang\" and \"brut_cur\" remember your language and currency for 12 months.",
+      "Automatic currency (with your consent): your country is estimated from your IP address through the third-party service ipwho.is to suggest the right currency. Without your consent no request is sent and the site stays in Guinean francs.",
+      "No advertising or tracking cookies are used. You can change your mind at any time with \"Manage cookies\" at the bottom of the page."
     ]},
     privacy:{title:'Privacy Policy', body:[
       "Information entered at checkout (name, address, contact) is only used to process that order.",
@@ -617,7 +817,9 @@ async function detectCurrencyByCountry(){
     clearTimeout(timeout);
     const data = await res.json();
     if(data && data.country_code && COUNTRY_TO_CURRENCY[data.country_code]){
+      if(curTouched) return; // l'utilisateur a déjà choisi sa devise
       currentCurrency = COUNTRY_TO_CURRENCY[data.country_code];
+      curTouched = true; savePref();
       const picker = document.getElementById('currencyPick');
       if(picker) picker.value = currentCurrency;
       render();
@@ -661,6 +863,7 @@ let pendingImages = []; // photos en attente d'ajout (admin, multi-upload), remp
 // État de la fiche produit (galerie photo + taille sélectionnée), remis à zéro à chaque navigation vers un produit
 let pdImageIndex = 0;
 let pdSelectedSize = null;
+let pdSelectedColors = [];
 let pdLightboxOpen = false;
 let pdLightboxIndex = 0;
 // Tailles en cours de saisie dans le formulaire admin "Ajouter un article"
@@ -696,8 +899,16 @@ function productInStock(p){
   if(p.sizes && p.sizes.length) return p.sizes.some(s=>s.qty>0);
   return !!p.stock;
 }
+const DEFAULT_SHOE_SIZES = ['36','37','38','39','40','41','42','43','44','45','46'];
+function isShoe(p){ return !!p && p.cat === 'Chaussures'; }
+// Pointures proposées : celles du stock si elles sont renseignées, sinon une grille standard pour les chaussures
+function sizeOptions(p){
+  if(p.sizes && p.sizes.length) return p.sizes;
+  if(isShoe(p)) return DEFAULT_SHOE_SIZES.map(s=>({size:s, qty:null}));
+  return [];
+}
 function sizeQty(p, size){
-  if(!p.sizes) return 0;
+  if(!p.sizes || !p.sizes.length) return (isShoe(p) && DEFAULT_SHOE_SIZES.includes(size)) ? 99 : 0;
   const s = p.sizes.find(x=>x.size===size);
   return s ? s.qty : 0;
 }
@@ -875,15 +1086,25 @@ function cartTotalEUR(){
 }
 function updateCartCount(){ document.getElementById('cartCount').textContent = cartCount(); }
 function navigate(name, param){
-  if(name==='product'){ pdImageIndex = 0; pdSelectedSize = null; pdLightboxOpen = false; pdLightboxIndex = 0; }
+  showLoader();
+  if(name !== 'cart' && name !== 'checkout') cartNotice = '';
+  if(name==='product'){ pdImageIndex = 0; pdSelectedSize = null; pdSelectedColors = []; pdLightboxOpen = false; pdLightboxIndex = 0; }
   if(name==='shop'){ shopPage = 1; }
   route = {name, param: param||null};
   render();
   window.scrollTo({top:0, behavior:'instant'});
+  hideLoader();
+  if(name === 'product' || name === 'cart'){
+    refreshStock().then(ok=>{
+      if(!ok || route.name !== name) return;
+      if(name === 'cart') clampCartToStock();
+      render();
+    });
+  }
 }
 
 function swatchOrIcon(p, className){
-  if(p.images && p.images.length) return `<img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}">`;
+  if(p.images && p.images.length) return `<img src="${escapeHtml(p.images[0])}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">`;
   return ICONS[p.icon] || ICONS[CAT_ICON[p.cat]] || ICONS.box;
 }
 function colorDots(colors){
@@ -897,7 +1118,7 @@ function colorDots(colors){
 function productCard(p){
   const hasColors = p.colors && p.colors.length > 0;
   const hasSizes = p.sizes && p.sizes.length > 0;
-  const needsChoice = hasColors || hasSizes; // doit passer par la fiche produit pour choisir taille/couleur
+  const needsChoice = hasColors || hasSizes || isShoe(p); // doit passer par la fiche produit pour choisir taille/couleur
   const inStock = productInStock(p);
   return `
     <div class="card ${inStock ? '' : 'out'}">
@@ -962,11 +1183,35 @@ function renderShop(){
   `;
 }
 
+// Description : les lignes commençant par « - » deviennent une liste à puces
+function descHtml(desc){
+  const lines = String(desc || '').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return '';
+  const isB = s => /^[-•*]\s+/.test(s);
+  const paras = lines.filter(s=>!isB(s)), bullets = lines.filter(isB).map(s=>s.replace(/^[-•*]\s+/, ''));
+  return (paras.length ? `<p class="pd-desc">${paras.map(s=>escapeHtml(s)).join('<br>')}</p>` : '')
+       + (bullets.length ? `<ul class="pd-bullets">${bullets.map(b=>`<li>${escapeHtml(b)}</li>`).join('')}</ul>` : '');
+}
+// Blocs dépliables : livraison, paiement, retours (comme sur une vraie fiche produit)
+function productAccordions(p){
+  return `
+    <details class="pd-acc"><summary>Livraison</summary><div class="acc-body">Délai estimé : <strong>${escapeHtml(getDeliveryDelay(p))}</strong>. Tu reçois un appel ou un SMS pour confirmer la livraison. Nous livrons partout où nos livreurs interviennent : indique ta ville à la commande.</div></details>
+    <details class="pd-acc"><summary>Paiement</summary><div class="acc-body">Paiement à la livraison : tu payes en espèces directement au livreur, à la réception de ta commande.</div></details>
+    <details class="pd-acc"><summary>Retours &amp; échanges</summary><div class="acc-body">Retour ou échange possible sous 14 jours après réception, article non porté, non lavé, avec ses étiquettes et son emballage d'origine. <button type="button" data-route="returns">Voir la politique complète</button></div></details>`;
+}
+function relatedProducts(p){
+  const others = PRODUCTS.filter(x=>x.id !== p.id && productInStock(x));
+  const list = [...others.filter(x=>x.cat === p.cat), ...others.filter(x=>x.cat !== p.cat)].slice(0, 4);
+  if(!list.length) return '';
+  return `<section class="related"><h2>Tu aimeras aussi</h2><div class="grid">${list.map(x=>productCard(x)).join('')}</div></section>`;
+}
+
 function renderProduct(id){
   const p = PRODUCTS.find(x=>x.id===id);
   if(!p) return `<div class="page"><p>Article introuvable. <button data-route="shop" style="text-decoration:underline;background:none;border:none;cursor:pointer;">Retour à la boutique</button></p></div>`;
   const images = (p.images && p.images.length) ? p.images : [];
-  const hasSizes = p.sizes && p.sizes.length > 0;
+  const sizeOpts = sizeOptions(p);
+  const hasSizes = sizeOpts.length > 0;
   const inStock = productInStock(p);
   const activeImg = images[pdImageIndex] || images[0] || null;
 
@@ -977,6 +1222,7 @@ function renderProduct(id){
           ${activeImg ? `<img src="${escapeHtml(activeImg)}" alt="${escapeHtml(p.name)}">` : swatchOrIcon(p)}
         </div>
         ${activeImg ? `<div class="pd-zoom-hint">🔍 Cliquer pour zoomer</div>` : ''}
+        ${images.length > 1 ? `<div class="pd-counter">${pdImageIndex + 1} / ${images.length}</div>` : ''}
       </div>
       ${images.length > 1 ? `
         <div class="pd-thumbs">
@@ -999,18 +1245,22 @@ function renderProduct(id){
 
   const sizeSelector = hasSizes ? `
     <div class="pd-sizes">
-      <div class="label">Choisis ta taille</div>
-      <div class="size-row">
-        ${p.sizes.map(s=>{
-          const disabled = s.qty <= 0;
+      <div class="label">Choisis ${isShoe(p) ? 'ta pointure' : 'ta taille'}</div>
+      <div class="size-row" id="pdSizeRow" role="group">
+        ${sizeOpts.map(s=>{
+          const disabled = s.qty !== null && s.qty <= 0;
           const selected = pdSelectedSize === s.size && !disabled;
-          return `<button class="size-opt ${selected?'selected':''} ${disabled?'disabled':''}" ${disabled?'disabled':`data-pd-size="${escapeHtml(s.size)}"`}>${escapeHtml(s.size)}<span class="size-qty">${disabled ? 'épuisé' : s.qty+' dispo'}</span></button>`;
+          return `<button type="button" aria-pressed="${selected}" class="size-opt ${selected?'selected':''} ${disabled?'disabled':''}" ${disabled?'disabled':`data-pd-size="${escapeHtml(s.size)}"`}>${escapeHtml(s.size)}${s.qty===null ? '' : `<span class="size-qty">${disabled ? 'épuisé' : (s.qty <= 5 ? 'plus que ' + s.qty : s.qty + ' dispo')}</span>`}</button>`;
         }).join('')}
       </div>
     </div>
   ` : '';
 
-  const canAdd = inStock && (!hasSizes || (pdSelectedSize && sizeQty(p, pdSelectedSize) > 0));
+  const selLim = (hasSizes && pdSelectedSize) ? stockLimit(p, pdSelectedSize) : null;
+  const atMax = selLim !== null && cartQtyFor(p.id, pdSelectedSize) >= selLim;
+  const lowStockHtml = (selLim !== null && selLim > 0 && selLim <= 5) ? `<div class="low-stock">Plus que ${selLim} en ${sizeWord(p)} ${escapeHtml(pdSelectedSize)}</div>` : '';
+  const canAdd = inStock && (!hasSizes || (pdSelectedSize && sizeQty(p, pdSelectedSize) > 0)) && !atMax;
+  const selColors = pdSelectedColors.length ? pdSelectedColors : ((p.colors && p.colors.length===1) ? [p.colors[0]] : []);
 
   return `
     <div class="page">
@@ -1020,28 +1270,31 @@ function renderProduct(id){
       <div class="product-detail">
         ${gallery}
         <div class="pd-info">
-          <div class="cat">${escapeHtml(p.cat)}</div>
+          <div class="cat">${escapeHtml(p.cat)}${p.badge ? `<span class="pd-badge">${escapeHtml(p.badge)}</span>` : ''}</div>
           <h1>${escapeHtml(p.name)}</h1>
           <div class="pd-price">${p.discountPercent>0 ? `<span class="old-price">${formatPrice(p.priceGNF)}</span> ${formatPrice(finalPriceGNF(p))} <span class="discount-tag">-${p.discountPercent}%</span>` : formatPrice(p.priceGNF)}</div>
           <div class="pd-stock"><span class="stock-tag ${inStock?'in':'out'}" style="font-size:11px;padding:6px 12px;">${inStock ? '● En stock' : '● Épuisé'}</span></div>
           <div class="delivery-banner">📦 Délai de livraison : <strong>${getDeliveryDelay(p)}</strong></div>
           ${sizeSelector}
+          ${lowStockHtml}
           ${p.colors && p.colors.length ? `
             <div class="pd-colors">
               <div class="label">Choisis ta/tes couleur(s)</div>
-              <div class="color-check-row">${p.colors.map((c,i)=>{
+              <div class="color-check-row" id="pdColorRow">${p.colors.map((c,i)=>{
                 const hex = COLOR_MAP[c.trim().toLowerCase()] || '#999999';
                 return `
                   <label class="color-check">
-                    <input type="checkbox" class="pd-color-cb" value="${escapeHtml(c)}" ${i===0?'checked':''}>
+                    <input type="checkbox" class="pd-color-cb" value="${escapeHtml(c)}" ${selColors.includes(c)?'checked':''}>
                     <span class="swatch-dot" style="background:${hex}"></span>${escapeHtml(c)}
                   </label>`;
               }).join('')}</div>
             </div>` : ''}
-          <p class="pd-desc">${escapeHtml(p.desc || '')}</p>
-          <button class="btn" id="pdAddBtn" data-add-with-colors="${p.id}" ${canAdd?'':'disabled'}>${!inStock ? 'Indisponible' : (hasSizes && !pdSelectedSize ? 'Choisis une taille' : 'Ajouter au panier')}</button>
+          <button class="btn" id="pdAddBtn" data-add-with-colors="${p.id}" ${canAdd?'':'disabled'}>${!inStock ? 'Indisponible' : (hasSizes && !pdSelectedSize ? (isShoe(p) ? 'Choisis ta pointure' : 'Choisis une taille') : (atMax ? 'Maximum dans ton panier' : 'Ajouter au panier'))}</button>
+          ${descHtml(p.desc)}
+          ${productAccordions(p)}
         </div>
       </div>
+      ${relatedProducts(p)}
     </div>
   `;
 }
@@ -1053,21 +1306,23 @@ function cartDeliverySummary(){
 
 function renderCart(){
   if(cart.length===0){
-    return `<div class="page"><div class="empty-cart">Ton panier est vide.<br><br><button class="btn dark" style="margin-top:10px;" data-route="shop">Voir la boutique</button></div></div>`;
+    return `<div class="page">${noticeHtml()}<div class="empty-cart">Ton panier est vide.<br><br><button class="btn dark" style="margin-top:10px;" data-route="shop">Voir la boutique</button></div></div>`;
   }
   const rows = cart.map(c=>{
     const p = PRODUCTS.find(x=>x.id===c.id);
     if(!p) return '';
     const unit = finalPriceGNF(p);
+    const lim = stockLimit(p, c.size);
+    const atMax = lim !== null && cartQtyFor(p.id, c.size) >= lim;
     return `
       <tr>
-        <td><div class="ct-product"><div class="ct-thumb">${swatchOrIcon(p)}</div><div><div class="ct-name">${escapeHtml(p.name)}</div>${c.size ? `<div class="mono" style="font-size:10px;color:var(--grey);margin-top:2px;">Taille : ${escapeHtml(c.size)}</div>` : ''}${c.color ? `<div class="mono" style="font-size:10px;color:var(--grey);margin-top:2px;">Couleur : ${escapeHtml(c.color)}</div>` : ''}<div class="mono" style="font-size:10px;color:var(--grey);margin-top:2px;">📦 ${escapeHtml(getDeliveryDelay(p))}</div></div></div></td>
+        <td><div class="ct-product"><div class="ct-thumb">${swatchOrIcon(p)}</div><div><div class="ct-name">${escapeHtml(p.name)}</div>${(atMax || (lim !== null && lim <= 5)) ? `<div class="stock-note">${atMax ? 'Maximum disponible : ' + lim : 'Plus que ' + lim + ' en stock'}</div>` : ''}${c.size ? `<div class="mono" style="font-size:10px;color:var(--grey);margin-top:2px;">${isShoe(p)?'Pointure':'Taille'} : ${escapeHtml(c.size)}</div>` : ''}${c.color ? `<div class="mono" style="font-size:10px;color:var(--grey);margin-top:2px;">Couleur : ${escapeHtml(c.color)}</div>` : ''}<div class="mono" style="font-size:10px;color:var(--grey);margin-top:2px;">📦 ${escapeHtml(getDeliveryDelay(p))}</div></div></div></td>
         <td class="mono">${formatPrice(unit)}</td>
         <td>
           <div class="qty-row">
             <button class="qty-btn" data-dec="${p.id}" data-color="${escapeHtml(c.color||'')}" data-size="${escapeHtml(c.size||'')}">−</button>
             <span class="qty-val">${c.qty}</span>
-            <button class="qty-btn" data-inc="${p.id}" data-color="${escapeHtml(c.color||'')}" data-size="${escapeHtml(c.size||'')}">+</button>
+            <button class="qty-btn" data-inc="${p.id}" ${atMax ? 'disabled aria-disabled="true"' : ''} data-color="${escapeHtml(c.color||'')}" data-size="${escapeHtml(c.size||'')}">+</button>
           </div>
         </td>
         <td class="mono">${formatPrice(unit*c.qty)}</td>
@@ -1079,6 +1334,7 @@ function renderCart(){
   return `
     <div class="page">
       <div class="page-head"><div class="breadcrumb"><button data-route="home">Accueil</button> / Panier</div><h1>Ton panier</h1></div>
+      ${noticeHtml()}
       <div class="delivery-banner">📦 ${summary ? `Délai de livraison estimé : <strong>${summary}</strong>` : 'Délai variable selon les articles — voir le détail ci-dessous'}</div>
       <table class="cart-table">
         <thead><tr><th>Article</th><th>Prix</th><th>Qté</th><th>Sous-total</th><th></th></tr></thead>
@@ -1094,12 +1350,12 @@ function renderCart(){
 
 function renderCheckout(){
   if(cart.length===0){
-    return `<div class="page"><div class="empty-cart">Ton panier est vide.<br><br><button class="btn dark" style="margin-top:10px;" data-route="shop">Voir la boutique</button></div></div>`;
+    return `<div class="page">${noticeHtml()}<div class="empty-cart">Ton panier est vide.<br><br><button class="btn dark" style="margin-top:10px;" data-route="shop">Voir la boutique</button></div></div>`;
   }
   const lines = cart.map(c=>{
     const p = PRODUCTS.find(x=>x.id===c.id);
     if(!p) return '';
-    return `<div class="recap-line"><span>${escapeHtml(p.name)}${c.size?' — Taille '+escapeHtml(c.size):''}${c.color?' ('+escapeHtml(c.color)+')':''} × ${c.qty}<br><span class="mono" style="font-size:10px;color:var(--grey);">📦 ${escapeHtml(getDeliveryDelay(p))}</span></span><span class="mono">${formatPrice(finalPriceGNF(p)*c.qty)}</span></div>`;
+    return `<div class="recap-line"><span>${escapeHtml(p.name)}${c.size?(isShoe(p)?' — Pointure ':' — Taille ')+escapeHtml(c.size):''}${c.color?' ('+escapeHtml(c.color)+')':''} × ${c.qty}<br><span class="mono" style="font-size:10px;color:var(--grey);">📦 ${escapeHtml(getDeliveryDelay(p))}</span></span><span class="mono">${formatPrice(finalPriceGNF(p)*c.qty)}</span></div>`;
   }).join('');
   const summary = cartDeliverySummary();
   return `
@@ -1120,6 +1376,7 @@ function renderCheckout(){
             <p class="pay-note">Tu payes en espèces directement au livreur à la réception de ta commande.</p>
           </div>
           <div class="delivery-banner">📦 ${summary ? `Délai de livraison estimé : <strong>${summary}</strong>` : 'Délai variable selon les articles — voir le détail dans le récapitulatif'}</div>
+          <div class="form-error" id="ckError" role="alert" hidden></div>
           <button class="btn" id="confirmOrderBtn" style="width:100%;justify-content:center;margin-top:6px;">Confirmer — ${formatPrice(cartTotalEUR())}</button>
         </div>
         <div class="order-recap">
@@ -1353,27 +1610,43 @@ function renderOrdersSection(){
 // ================= ACTIONS =================
 async function addToCart(id, color, size){
   const p = PRODUCTS.find(x=>x.id===id);
-  if(!p || !productInStock(p)) return;
-  if(p.sizes && p.sizes.length){
-    if(!size || sizeQty(p, size) <= 0) return; // taille obligatoire et disponible pour un article avec tailles
+  if(!p || !productInStock(p)) return false;
+  if(sizeOptions(p).length){
+    if(!size || sizeQty(p, size) <= 0) return false; // taille obligatoire et disponible pour un article avec tailles
+  }
+  const lim = stockLimit(p, size);
+  if(lim !== null && cartQtyFor(id, size) + 1 > lim){
+    showToast(addLimitMessage(p, size, lim, cartQtyFor(id, size), 1), true);
+    return false;
   }
   const item = cart.find(c=>c.id===id && (c.color||null)===(color||null) && (c.size||null)===(size||null));
   if(item) item.qty += 1; else cart.push({id, color: color||null, size: size||null, qty:1});
   await saveCart();
   updateCartCount();
+  return true;
 }
 async function addToCartWithColors(id){
   const p = PRODUCTS.find(x=>x.id===id);
   if(!p || !productInStock(p)) return;
-  const hasSizes = p.sizes && p.sizes.length > 0;
+  const btn = document.getElementById('pdAddBtn');
+  const hasSizes = sizeOptions(p).length > 0;
   if(hasSizes && (!pdSelectedSize || sizeQty(p, pdSelectedSize) <= 0)){
-    alert('Merci de choisir une taille disponible.');
+    nudge('pdSizeRow');
+    showToast(isShoe(p) ? 'Choisis ta pointure' : 'Choisis une taille', true);
     return;
   }
   const size = hasSizes ? pdSelectedSize : null;
   const checked = Array.from(document.querySelectorAll('.pd-color-cb:checked')).map(cb=>cb.value);
   if(p.colors && p.colors.length && checked.length===0){
-    alert('Merci de choisir au moins une couleur.');
+    nudge('pdColorRow');
+    showToast('Choisis au moins une couleur', true);
+    return;
+  }
+  const wanted = checked.length || 1;
+  const lim = stockLimit(p, size);
+  if(lim !== null && cartQtyFor(id, size) + wanted > lim){
+    nudge('pdSizeRow');
+    showToast(addLimitMessage(p, size, lim, cartQtyFor(id, size), wanted), true);
     return;
   }
   if(checked.length){
@@ -1381,11 +1654,20 @@ async function addToCartWithColors(id){
   } else {
     await addToCart(id, null, size);
   }
-  navigate('cart');
+  celebrateAdd(btn, 'Ajouté !', ()=> navigate('cart'));
 }
 async function changeQty(id, color, size, delta){
   const item = cart.find(c=>c.id===id && (c.color||null)===(color||null) && (c.size||null)===(size||null));
   if(!item) return;
+  if(delta > 0){
+    const p = PRODUCTS.find(x=>x.id===id);
+    const lim = p ? stockLimit(p, size) : null;
+    if(lim !== null && cartQtyFor(id, size) + delta > lim){
+      showToast(addLimitMessage(p, size, lim, cartQtyFor(id, size), delta), true);
+      render();
+      return;
+    }
+  }
   item.qty += delta;
   if(item.qty<=0) cart = cart.filter(c=>c!==item);
   await saveCart();
@@ -1412,6 +1694,16 @@ async function submitOrder(){
   }
   const confirmBtn = document.getElementById('confirmOrderBtn');
   if(confirmBtn){ confirmBtn.disabled = true; confirmBtn.textContent = 'Envoi en cours…'; } // évite le double-clic / double commande
+  const resetConfirmBtn = ()=>{ if(confirmBtn){ confirmBtn.disabled = false; confirmBtn.textContent = 'Confirmer — ' + formatPrice(cartTotalEUR()); } };
+  // Contrôle du stock juste avant l'envoi, sur des données fraîches
+  await refreshStock();
+  const problems = checkCartStock();
+  if(problems.length){
+    clampCartToStock();
+    resetConfirmBtn();
+    showCheckoutError(problems);
+    return;
+  }
   const order = {
     id: 'BRUT-' + Date.now().toString().slice(-8),
     items: cart.map(c=>{ const p = PRODUCTS.find(x=>x.id===c.id); return {name:p.name, color:c.color, size:c.size, price:finalPriceGNF(p), qty:c.qty, deliveryDelay:getDeliveryDelay(p)}; }),
@@ -1421,12 +1713,25 @@ async function submitOrder(){
     deliverySummary: cartDeliverySummary(),
     date: new Date().toISOString()
   };
-  const saved = await saveOrder(order);
-  if(!saved){
-    if(confirmBtn){ confirmBtn.disabled = false; confirmBtn.textContent = 'Confirmer — '+formatPrice(cartTotalEUR()); }
+  const lines = cart.map(c=>({id:c.id, size:c.size, color:c.color, qty:c.qty}));
+  let res = await placeOrderAtomic(order, lines);
+  if(res.fallback){ // fonction SQL "place_order" pas encore installée : ancienne méthode
+    res = {ok: await saveOrder(order), legacy:true};
+  }
+  if(!res.ok){
+    if(res.stock){
+      await refreshStock();
+      const sp = PRODUCTS.find(x=>x.id===res.stock.id);
+      const msg = sp ? stockMessage(sp, res.stock.size, res.stock.avail, cartQtyFor(sp.id, res.stock.size)) : "Un article n'est plus disponible en quantité suffisante.";
+      clampCartToStock();
+      showCheckoutError([msg]);
+    } else if(res.error){
+      alert("⚠️ La commande n'a pas pu être enregistrée. Merci de réessayer dans un instant ou de nous contacter directement.");
+    }
+    resetConfirmBtn();
     return;
   }
-  await decrementStockForOrder(cart);
+  if(res.legacy) await decrementStockForOrder(cart);
   // La notification Discord est envoyée côté serveur (voir edge-function-notify-order.md), plus depuis le navigateur.
   cart = [];
   await saveCart();
@@ -1452,7 +1757,7 @@ async function decrementStockForOrder(items){
   }
   for(const id of touched){
     const p = PRODUCTS.find(x=>x.id===id);
-    try{ await sb.from('products').update({sizes:p.sizes}).eq('id', id); }
+    try{ const {error} = await sb.from('products').update({sizes:p.sizes}).eq('id', id); if(error) console.error('Stock non mis à jour (droits Supabase ?)', error); }
     catch(e){ console.error('Erreur mise à jour du stock', e); }
   }
 }
@@ -1596,7 +1901,9 @@ function applyTranslations(){
   const map = {
     navHome:'home', navShop:'shop', footExploreTitle:'explore', footPolicyTitle:'policy', footSupportTitle:'support',
     lblAccessibility:'lblAccessibility', lblCookies:'lblCookies', lblPrivacy:'lblPrivacy',
-    lblShipping:'lblShipping', lblTerms:'lblTerms', lblFaq:'lblFaq', lblContact:'lblContact', lblReturns:'lblReturns'
+    lblShipping:'lblShipping', lblTerms:'lblTerms', lblFaq:'lblFaq', lblContact:'lblContact', lblReturns:'lblReturns',
+    lblCookieSettings:'lblCookieSettings', drawHome:'home', drawShop:'shop', drawExplore:'explore', drawSupport:'support',
+    drawFaq:'lblFaq', drawContact:'lblContact', drawShipping:'lblShipping', plText:'loading'
   };
   Object.keys(map).forEach(id=>{
     const el = document.getElementById(id);
@@ -1610,6 +1917,8 @@ function applyTranslations(){
   if(langPick) langPick.value = currentLang;
   const currencyPick = document.getElementById('currencyPick');
   if(currencyPick) currencyPick.value = currentCurrency;
+  document.documentElement.lang = currentLang;
+  refreshCookieTexts();
 }
 
 function render(){
@@ -1642,12 +1951,13 @@ function render(){
   app.querySelectorAll('[data-goto-product]').forEach(el=>{
     el.addEventListener('click', ()=> navigate('product', el.getAttribute('data-goto-product')));
   });
-  app.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click', ()=>{ addToCart(b.getAttribute('data-add'), null, null); navigate('cart'); }));
+  app.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click', async ()=>{ if(await addToCart(b.getAttribute('data-add'), null, null)) celebrateAdd(b, 'Ajouté', ()=>navigate('cart')); }));
   app.querySelectorAll('[data-add-with-colors]').forEach(b=>b.addEventListener('click', ()=>addToCartWithColors(b.getAttribute('data-add-with-colors'))));
   app.querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click', ()=>changeQty(b.getAttribute('data-inc'), b.getAttribute('data-color')||null, b.getAttribute('data-size')||null, 1)));
   app.querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click', ()=>changeQty(b.getAttribute('data-dec'), b.getAttribute('data-color')||null, b.getAttribute('data-size')||null, -1)));
   app.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click', ()=>removeItem(b.getAttribute('data-remove'), b.getAttribute('data-color')||null, b.getAttribute('data-size')||null)));
   app.querySelectorAll('[data-pd-size]').forEach(b=>b.addEventListener('click', ()=>{ pdSelectedSize = b.getAttribute('data-pd-size'); render(); }));
+  app.querySelectorAll('.pd-color-cb').forEach(cb=>cb.addEventListener('change', ()=>{ pdSelectedColors = Array.from(document.querySelectorAll('.pd-color-cb:checked')).map(x=>x.value); }));
   app.querySelectorAll('[data-pd-thumb]').forEach(b=>b.addEventListener('click', ()=>{ pdImageIndex = parseInt(b.getAttribute('data-pd-thumb'),10) || 0; render(); }));
   app.querySelectorAll('[data-pd-zoom-open]').forEach(b=>b.addEventListener('click', ()=>{ pdLightboxOpen = true; pdLightboxIndex = pdImageIndex; render(); }));
   app.querySelectorAll('[data-pd-lightbox-close]').forEach(b=>b.addEventListener('click', (e)=>{ if(e.target===e.currentTarget){ pdLightboxOpen = false; render(); } }));
@@ -1800,20 +2110,373 @@ document.getElementById('proAccessBtn').addEventListener('click', ()=>{
 });
 document.getElementById('currencyPick').addEventListener('change', (e)=>{
   currentCurrency = e.target.value;
+  curTouched = true; savePref();
   render();
 });
 document.getElementById('langPick').addEventListener('change', (e)=>{
   currentLang = e.target.value;
+  langTouched = true; savePref();
   render();
 });
 
+// ================= STOCK : CONTROLES =================
+let cartNotice = '';
+// Quantité maximale commandable pour une variante (null = quantité non suivie)
+function stockLimit(p, size){
+  if(p.sizes && p.sizes.length) return size ? sizeQty(p, size) : 0;
+  return null;
+}
+// Total déjà dans le panier pour un article et une taille (toutes couleurs confondues)
+function cartQtyFor(id, size, skipItem){
+  return cart.filter(c=>c.id===id && (c.size||null)===(size||null) && c!==skipItem).reduce((a,c)=>a+c.qty, 0);
+}
+function sizeWord(p){ return isShoe(p) ? 'pointure' : 'taille'; }
+function stockMessage(p, size, avail, wanted){
+  const where = size ? ` en ${sizeWord(p)} ${size}` : '';
+  if(avail <= 0) return `${p.name}${where} n'est plus disponible.`;
+  return `${p.name}${where} : il n'en reste que ${avail}${wanted ? ', tu en demandes ' + wanted : ''}.`;
+}
+function addLimitMessage(p, size, lim, inCart, wanted){
+  if(lim <= 0) return `${p.name} n'est plus disponible en ${sizeWord(p)} ${size}.`;
+  if(inCart >= lim) return `Maximum atteint : il n'en reste que ${lim} en ${sizeWord(p)} ${size} et tu les as déjà dans ton panier.`;
+  if(inCart > 0) return `Il n'en reste que ${lim} en ${sizeWord(p)} ${size} et tu en as déjà ${inCart} dans ton panier.`;
+  if(wanted > 1) return `Il n'en reste que ${lim} en ${sizeWord(p)} ${size} (tu as coché ${wanted} couleurs).`;
+  return `Il n'en reste que ${lim} en ${sizeWord(p)} ${size}.`;
+}
+// Recharge les quantités en stock depuis la base (données fraîches)
+async function refreshStock(){
+  if(!sb) return false;
+  try{
+    const {data, error} = await sb.from('products').select('id,sizes,stock');
+    if(error || !data) return false;
+    data.forEach(r=>{ const p = PRODUCTS.find(x=>x.id===r.id); if(p){ p.sizes = r.sizes || []; p.stock = r.stock; } });
+    return true;
+  }catch(e){ return false; }
+}
+// Liste les problèmes de stock du panier sans le modifier
+function checkCartStock(){
+  const msgs = [], seen = new Set();
+  for(const c of cart){
+    const p = PRODUCTS.find(x=>x.id===c.id);
+    if(!p){ msgs.push("Un article de ton panier n'existe plus."); continue; }
+    if(!productInStock(p)){ msgs.push(`${p.name} n'est plus disponible.`); continue; }
+    const lim = stockLimit(p, c.size);
+    if(lim === null) continue;
+    const key = p.id + '|' + (c.size || '');
+    if(seen.has(key)) continue; seen.add(key);
+    const wanted = cartQtyFor(p.id, c.size);
+    if(wanted > lim) msgs.push(stockMessage(p, c.size, lim, wanted));
+  }
+  return msgs;
+}
+// Ramène le panier au stock réellement disponible et garde un message à afficher
+function clampCartToStock(){
+  const msgs = [];
+  cart = cart.filter(c=>{
+    const p = PRODUCTS.find(x=>x.id===c.id);
+    if(!p) return false;
+    if(!productInStock(p)){ msgs.push(`${p.name} n'est plus disponible.`); return false; }
+    return true;
+  });
+  const groups = {};
+  cart.forEach(c=>{
+    const p = PRODUCTS.find(x=>x.id===c.id);
+    const lim = stockLimit(p, c.size);
+    if(lim === null) return;
+    const key = c.id + '|' + (c.size || '');
+    (groups[key] = groups[key] || {p, size:c.size, lim, lines:[]}).lines.push(c);
+  });
+  Object.values(groups).forEach(g=>{
+    let total = g.lines.reduce((a,c)=>a+c.qty, 0);
+    if(total <= g.lim) return;
+    msgs.push(g.lim <= 0 ? stockMessage(g.p, g.size, 0) : stockMessage(g.p, g.size, g.lim, total) + ' Quantité ajustée.');
+    for(let i = g.lines.length - 1; i >= 0 && total > g.lim; i--){
+      const c = g.lines[i], cut = Math.min(c.qty, total - g.lim);
+      c.qty -= cut; total -= cut;
+    }
+  });
+  cart = cart.filter(c=>c.qty > 0);
+  if(msgs.length){ cartNotice = msgs.join(' '); saveCart(); updateCartCount(); }
+  return msgs;
+}
+function noticeHtml(){
+  return cartNotice ? `<div class="notice-error" role="alert"><strong>Panier mis à jour</strong>${escapeHtml(cartNotice)}</div>` : '';
+}
+function showCheckoutError(lines){
+  const box = document.getElementById('ckError');
+  if(!box){ alert(lines.join('\n')); return; }
+  box.innerHTML = '<strong>Stock insuffisant</strong>' + lines.map(l=>'<div>' + escapeHtml(l) + '</div>').join('')
+    + '<button type="button" class="btn ghost" data-route="cart">Revoir mon panier</button>';
+  box.hidden = false;
+  nudge('ckError');
+}
+// Passe la commande en une seule opération côté base (vérifie et décrémente le stock de façon atomique).
+// Nécessite la fonction SQL "place_order" ; sans elle, on retombe sur l'ancienne méthode.
+async function placeOrderAtomic(order, lines){
+  if(!sb){ noDbWarning(); return {ok:false}; }
+  try{
+    const {error} = await sb.rpc('place_order', {
+      p_order:{id:order.id, items:order.items, total:order.total, customer:order.customer, payment:order.payment, delivery_summary:order.deliverySummary || null},
+      p_lines:lines
+    });
+    if(!error) return {ok:true};
+    const msg = String(error.message || '');
+    if(msg.indexOf('STOCK|') === 0){
+      const parts = msg.split('|');
+      return {ok:false, stock:{id:parts[1], size:parts[2] || null, avail:Number(parts[3]) || 0}};
+    }
+    if(error.code === 'PGRST202' || error.code === '42883' || /could not find the function/i.test(msg)) return {ok:false, fallback:true};
+    console.error('Erreur place_order', error);
+    return {ok:false, error:true};
+  }catch(e){ console.error(e); return {ok:false, error:true}; }
+}
+
+// ================= RETOURS VISUELS & CHARGEMENT =================
+let toastTimer = null;
+function showToast(msg, isError){
+  const el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg;
+  el.classList.toggle('error', !!isError);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), isError ? 4200 : 1800);
+}
+function nudge(id){
+  const el = document.getElementById(id); if(!el) return;
+  el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  el.scrollIntoView({block:'center', behavior:'smooth'});
+}
+function bumpCart(){
+  const c = document.getElementById('cartCount'); if(!c) return;
+  c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+}
+// Petite pastille qui part du bouton et vole jusqu'à l'icône du panier
+function flyToCart(fromEl){
+  const cartBtn = document.querySelector('.icon-btn[data-route="cart"]');
+  if(!cartBtn || !fromEl || matchMedia('(prefers-reduced-motion: reduce)').matches){ bumpCart(); return; }
+  const a = fromEl.getBoundingClientRect(), b = cartBtn.getBoundingClientRect();
+  const dot = document.createElement('div');
+  dot.className = 'fly-dot';
+  dot.style.left = (a.left + a.width/2 - 10) + 'px';
+  dot.style.top = (a.top + a.height/2 - 10) + 'px';
+  document.body.appendChild(dot);
+  const dx = (b.left + b.width/2) - (a.left + a.width/2), dy = (b.top + b.height/2) - (a.top + a.height/2);
+  dot.animate([
+    {transform:'translate(0,0) scale(1)', opacity:1},
+    {transform:`translate(${dx*0.45}px, ${dy*0.45 - 40}px) scale(1.15)`, opacity:1, offset:0.45},
+    {transform:`translate(${dx}px, ${dy}px) scale(0.4)`, opacity:0.9}
+  ], {duration:650, easing:'ease-in', fill:'forwards'}).onfinish = ()=>{ dot.remove(); bumpCart(); };
+}
+// Confirmation visuelle d'un ajout : bouton qui se coche, pastille vers le panier, message, puis suite
+function celebrateAdd(btn, label, after){
+  if(btn){
+    btn.classList.add('is-success');
+    btn.innerHTML = '<svg class="ok-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> ' + label;
+    flyToCart(btn);
+  }
+  showToast('Ajouté au panier');
+  setTimeout(after, matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 950);
+}
+
+let loaderTimer = null, loaderShownAt = Date.now();
+function showLoader(){
+  const l = document.getElementById('pageLoader'); if(!l) return;
+  clearTimeout(loaderTimer); loaderShownAt = Date.now(); l.classList.add('on');
+}
+function hideLoader(minMs){
+  const l = document.getElementById('pageLoader'); if(!l) return;
+  const min = (minMs === undefined) ? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 2000) : minMs;
+  clearTimeout(loaderTimer);
+  loaderTimer = setTimeout(()=> l.classList.remove('on'), Math.max(0, min - (Date.now() - loaderShownAt)));
+}
+setTimeout(()=> hideLoader(0), 8000); // sécurité : l'écran de chargement ne reste jamais bloqué
+
+// ================= COOKIES & CONSENTEMENT =================
+const CONSENT_COOKIE = 'brut_consent', CONSENT_VERSION = 1;
+let consent = null;          // {v, prefs, geo, ts} ou null tant que le visiteur n'a pas choisi
+let curTouched = false, langTouched = false;
+let ckBanner = null, ckPanelOpen = false;
+
+function setCookie(name, value, days){
+  let c = name + '=' + encodeURIComponent(value) + '; Max-Age=' + (days*86400) + '; Path=/; SameSite=Lax';
+  if(location.protocol === 'https:') c += '; Secure';
+  document.cookie = c;
+}
+function getCookie(name){
+  const m = document.cookie.split('; ').find(r => r.startsWith(name + '='));
+  return m ? decodeURIComponent(m.slice(name.length + 1)) : null;
+}
+function deleteCookie(name){ document.cookie = name + '=; Max-Age=0; Path=/; SameSite=Lax'; }
+function readConsent(){
+  try{
+    const c = JSON.parse(getCookie(CONSENT_COOKIE) || 'null');
+    if(c && c.v === CONSENT_VERSION) return c;
+  }catch(e){}
+  return null;
+}
+// Écrit les préférences seulement si le visiteur a accepté la catégorie "préférences"
+function savePref(){
+  if(!(consent && consent.prefs)) return;
+  if(langTouched) setCookie('brut_lang', currentLang, 365);
+  if(curTouched) setCookie('brut_cur', currentCurrency, 365);
+}
+function storeConsent(prefs, geo){
+  consent = {v: CONSENT_VERSION, prefs: !!prefs, geo: !!geo, ts: Date.now()};
+  setCookie(CONSENT_COOKIE, JSON.stringify(consent), 180);
+  if(consent.prefs) savePref();
+  else { deleteCookie('brut_lang'); deleteCookie('brut_cur'); }
+}
+function loadPrefs(){
+  consent = readConsent();
+  if(consent && consent.prefs){
+    const l = getCookie('brut_lang'), c = getCookie('brut_cur');
+    if(l && STRINGS[l]){ currentLang = l; langTouched = true; }
+    if(c && CURRENCIES[c]){ currentCurrency = c; curTouched = true; }
+  }
+}
+
+const CK_TXT = {
+  fr:{ title:'Cookies', text:'On utilise des cookies pour garder ton panier et, si tu le souhaites, retenir ta langue et ta devise. Aucun cookie publicitaire.', more:'En savoir plus',
+       nec:'Nécessaires', necD:'Panier et mémorisation de ton choix. Indispensables au fonctionnement du site.', always:'Toujours actifs',
+       prefs:'Préférences', prefsD:'Retenir ta langue et ta devise pendant 12 mois.',
+       geo:'Devise automatique', geoD:'Estimer ton pays via ton adresse IP (service ipwho.is) pour afficher la bonne devise.',
+       refuse:'Tout refuser', custom:'Personnaliser', save:'Enregistrer mon choix', accept:'Tout accepter' },
+  en:{ title:'Cookies', text:'We use cookies to keep your cart and, if you wish, remember your language and currency. No advertising cookies.', more:'Learn more',
+       nec:'Necessary', necD:'Cart and remembering your choice. Required for the site to work.', always:'Always on',
+       prefs:'Preferences', prefsD:'Remember your language and currency for 12 months.',
+       geo:'Automatic currency', geoD:'Estimate your country from your IP address (ipwho.is service) to show the right currency.',
+       refuse:'Reject all', custom:'Customize', save:'Save my choice', accept:'Accept all' }
+};
+function ckT(k){ return (CK_TXT[currentLang] || CK_TXT.fr)[k]; }
+
+function buildCookieBanner(){
+  ckBanner = document.createElement('div');
+  ckBanner.className = 'ck-banner';
+  ckBanner.id = 'ckBanner';
+  ckBanner.hidden = true;
+  ckBanner.tabIndex = -1;
+  ckBanner.setAttribute('role', 'dialog');
+  ckBanner.setAttribute('aria-labelledby', 'ckTitle');
+  ckBanner.innerHTML = `
+    <div class="ck-inner">
+      <div class="ck-title" id="ckTitle"></div>
+      <p class="ck-text"><span id="ckText"></span> <button type="button" data-route="cookies" id="ckMore"></button></p>
+      <div class="ck-panel" id="ckPanel" hidden>
+        <div class="ck-row"><div><strong id="ckNecT"></strong><span class="d" id="ckNecD"></span></div><span class="ck-always" id="ckAlways"></span></div>
+        <label class="ck-row" for="ckPrefs"><div><strong id="ckPrefsT"></strong><span class="d" id="ckPrefsD"></span></div><input type="checkbox" id="ckPrefs"></label>
+        <label class="ck-row" for="ckGeo"><div><strong id="ckGeoT"></strong><span class="d" id="ckGeoD"></span></div><input type="checkbox" id="ckGeo"></label>
+      </div>
+      <div class="ck-actions">
+        <button type="button" class="btn dark" id="ckRefuse"></button>
+        <button type="button" class="btn ghost" id="ckCustom"></button>
+        <button type="button" class="btn dark" id="ckAccept"></button>
+      </div>
+    </div>`;
+  document.body.appendChild(ckBanner);
+  document.getElementById('ckAccept').addEventListener('click', ()=> applyConsent(true, true));
+  document.getElementById('ckRefuse').addEventListener('click', ()=> applyConsent(false, false));
+  document.getElementById('ckCustom').addEventListener('click', ()=>{
+    if(!ckPanelOpen){ ckPanelOpen = true; document.getElementById('ckPanel').hidden = false; refreshCookieTexts(); }
+    else applyConsent(document.getElementById('ckPrefs').checked, document.getElementById('ckGeo').checked);
+  });
+}
+function refreshCookieTexts(){
+  if(!ckBanner) return;
+  const set = (id, key)=>{ const el = document.getElementById(id); if(el) el.textContent = ckT(key); };
+  set('ckTitle','title'); set('ckText','text'); set('ckMore','more');
+  set('ckNecT','nec'); set('ckNecD','necD'); set('ckAlways','always');
+  set('ckPrefsT','prefs'); set('ckPrefsD','prefsD'); set('ckGeoT','geo'); set('ckGeoD','geoD');
+  set('ckRefuse','refuse'); set('ckAccept','accept');
+  set('ckCustom', ckPanelOpen ? 'save' : 'custom');
+}
+function showCookieBanner(openPanel, focusIt){
+  if(!ckBanner) return;
+  ckPanelOpen = !!openPanel;
+  document.getElementById('ckPanel').hidden = !ckPanelOpen;
+  document.getElementById('ckPrefs').checked = !!(consent && consent.prefs);
+  document.getElementById('ckGeo').checked = !!(consent && consent.geo);
+  refreshCookieTexts();
+  ckBanner.hidden = false;
+  if(focusIt) ckBanner.focus();
+}
+function hideCookieBanner(){ if(ckBanner) ckBanner.hidden = true; }
+function applyConsent(prefs, geo){
+  storeConsent(prefs, geo);
+  hideCookieBanner();
+  if(consent.geo && !curTouched) detectCurrencyByCountry(); // appel au service tiers uniquement avec accord
+}
+function initCookieBanner(){
+  buildCookieBanner();
+  if(!consent) showCookieBanner(false, false);
+  document.getElementById('lblCookieSettings').addEventListener('click', ()=> showCookieBanner(true, true));
+}
+
+// ================= MENU MOBILE =================
+(function setupDrawer(){
+  const drawer = document.getElementById('mobileMenu');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const burger = document.getElementById('burgerBtn');
+  function open(){
+    drawer.classList.add('open'); backdrop.classList.add('open');
+    burger.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+    document.getElementById('drawerClose').focus();
+  }
+  function close(){
+    if(!drawer.classList.contains('open')) return;
+    drawer.classList.remove('open'); backdrop.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('no-scroll');
+  }
+  burger.addEventListener('click', open);
+  document.getElementById('drawerClose').addEventListener('click', ()=>{ close(); burger.focus(); });
+  backdrop.addEventListener('click', close);
+  drawer.addEventListener('click', (e)=>{ if(e.target.closest('[data-route]')) close(); });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key !== 'Escape') return;
+    if(drawer.classList.contains('open')){ close(); burger.focus(); }
+    else if(consent && ckBanner && !ckBanner.hidden) hideCookieBanner();
+  });
+  window.matchMedia('(min-width:901px)').addEventListener('change', (m)=>{ if(m.matches) close(); });
+})();
+
+// Balayage horizontal sur la photo principale de la fiche produit
+(function setupGallerySwipe(){
+  let sx = null;
+  document.addEventListener('touchstart', (e)=>{ sx = (e.target.closest('.pd-main-wrap') && !e.target.closest('.lightbox')) ? e.touches[0].clientX : null; }, {passive:true});
+  document.addEventListener('touchend', (e)=>{
+    if(sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    const n = document.querySelectorAll('.pd-thumb').length;
+    if(Math.abs(dx) < 50 || n < 2) return;
+    pdImageIndex = (pdImageIndex + (dx < 0 ? 1 : -1) + n) % n;
+    render();
+  }, {passive:true});
+})();
+
+// Balayage horizontal pour changer de photo dans le zoom produit
+(function setupLightboxSwipe(){
+  let tx = null;
+  document.addEventListener('touchstart', (e)=>{ tx = e.target.closest('.lightbox.open') ? e.touches[0].clientX : null; }, {passive:true});
+  document.addEventListener('touchend', (e)=>{
+    if(tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if(Math.abs(dx) < 50) return;
+    const b = document.querySelector('.lightbox.open ' + (dx < 0 ? '.lightbox-next' : '.lightbox-prev'));
+    if(b) b.click();
+  }, {passive:true});
+})();
+
 // ================= INIT =================
 (async function init(){
+  loadPrefs();
+  initCookieBanner();
   render(); // affichage immédiat avec les valeurs par défaut, sans attendre le stockage
   if(!sb) noDbWarning();
   await loadProducts();
   await loadCart();
   sanitizeCart();
+  clampCartToStock();
   await loadSettings();
   if(sb){
     try{
@@ -1822,7 +2485,8 @@ document.getElementById('langPick').addEventListener('change', (e)=>{
     }catch(e){ /* pas de session active */ }
   }
   render();
-  detectCurrencyByCountry();
+  hideLoader(2000);
+  if(consent && consent.geo && !curTouched) detectCurrencyByCountry();
 })();
 </script>
 </body>
